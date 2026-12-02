@@ -1,36 +1,78 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 
-
+const MOODS = ['Peaceful', 'Calm', 'Grateful', 'Reflective', 'Anxious', 'Overwhelmed', 'Hopeful'];
 
 export default function Journal() {
+  const [title, setTitle] = useState('');
   const [journalText, setJournalText] = useState('');
-  const [showSaved, setShowSaved] = useState(false);
-  const [showInstruction, setShowInstruction] = useState(true);
+  const [mood, setMood] = useState('Peaceful');
+  const [entries, setEntries] = useState([]);
+  const [loadingEntries, setLoadingEntries] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [shareWithTherapist, setShareWithTherapist] = useState(false);
-  const saveTimeout = useRef(null);
 
-  // Display today's date
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-  const handleInput = (e) => {
-    setJournalText(e.target.value);
-    if (e.target.value.length > 0) setShowInstruction(false);
-    else setShowInstruction(true);
+  useEffect(() => {
+    let active = true;
+    api.getJournalEntries()
+      .then((data) => {
+        if (active) {
+          setEntries(Array.isArray(data) ? data : []);
+          setLoadingEntries(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoadingEntries(false);
+      });
+    return () => { active = false; };
+  }, []);
 
-    setShowSaved(false);
-    clearTimeout(saveTimeout.current);
-    saveTimeout.current = setTimeout(() => {
-      if (e.target.value.trim()) {
-        setShowSaved(true);
-        setTimeout(() => setShowSaved(false), 3000);
-      }
-    }, 1000);
+  const handleSaveEntry = async (e) => {
+    e.preventDefault();
+    if (!journalText.trim()) {
+      setErrorMessage('Write a few thoughts before saving your entry.');
+      return;
+    }
+
+    setSaving(true);
+    setErrorMessage('');
+    setSaveMessage('');
+
+    try {
+      const entryTitle = title.trim() || `Reflection — ${today}`;
+      const saved = await api.createJournalEntry({
+        title: entryTitle,
+        content: journalText.trim(),
+        mood,
+        tags: shareWithTherapist ? ['Shared with Therapist'] : ['Private'],
+      });
+      setEntries((prev) => [saved, ...prev]);
+      setTitle('');
+      setJournalText('');
+      setSaveMessage('Entry saved to your sanctuary journal.');
+      setTimeout(() => setSaveMessage(''), 4000);
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not save journal entry.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  useEffect(() => () => clearTimeout(saveTimeout.current), []);
+  const handleDeleteEntry = async (id) => {
+    try {
+      await api.deleteJournalEntry(id);
+      setEntries((prev) => prev.filter((item) => item._id !== id));
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not delete journal entry.');
+    }
+  };
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden pb-16">
       {/* Floating Blob Backgrounds */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
@@ -54,17 +96,6 @@ export default function Journal() {
             animationDelay: '-7s',
           }}
         />
-        <div
-          className="absolute rounded-full"
-          style={{
-            bottom: '-300px', left: '20%',
-            width: '800px', height: '800px',
-            background: '#e4e2de',
-            filter: 'blur(80px)', opacity: 0.3,
-            animation: 'float 20s infinite ease-in-out alternate',
-            animationDelay: '-14s',
-          }}
-        />
       </div>
 
       <style>{`
@@ -77,50 +108,67 @@ export default function Journal() {
       {/* Main Grid */}
       <main className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 px-6 py-8 max-w-container-max mx-auto w-full">
         {/* Sidebar — Past Entries */}
-        <aside className="hidden lg:flex flex-col lg:col-span-3 sticky top-32" style={{ height: 'calc(100vh - 160px)' }}>
-          <h2 className="font-headline-md text-headline-md text-on-surface mb-6 flex items-center gap-2">
+        <aside className="lg:col-span-4 flex flex-col">
+          <h2 className="font-headline-md text-headline-md text-on-surface mb-4 flex items-center gap-2">
             <span className="material-symbols-outlined text-outline">history</span>
             Past Entries
           </h2>
 
-          <div className="flex-grow flex flex-col items-center justify-center text-center px-2">
-            <span className="material-symbols-outlined text-4xl text-outline-variant mb-3">edit_note</span>
-            <p className="font-body-md text-body-md text-on-surface-variant text-sm">
-              Your saved journal entries will appear here.
-            </p>
-          </div>
+          {loadingEntries ? (
+            <p className="text-sm text-on-surface-variant">Loading past entries…</p>
+          ) : entries.length === 0 ? (
+            <div className="bg-white/70 rounded-2xl p-6 text-center border border-outline-variant/20">
+              <span className="material-symbols-outlined text-4xl text-outline-variant mb-2 block">edit_note</span>
+              <p className="font-body-md text-on-surface-variant text-sm">
+                Your saved journal entries will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+              {entries.map((entry) => (
+                <div
+                  key={entry._id}
+                  className="bg-white/85 rounded-2xl p-4 border border-outline-variant/20 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed">
+                      {entry.mood || 'Peaceful'}
+                    </span>
+                    <span className="text-[11px] text-outline">{entry.date}</span>
+                  </div>
+                  <h3 className="font-bold text-sm text-on-surface mb-1">{entry.title}</h3>
+                  <p className="text-xs text-on-surface-variant line-clamp-3 mb-2">{entry.content}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteEntry(entry._id)}
+                    className="text-[11px] text-error hover:underline font-semibold"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
 
         {/* Main Writing Canvas */}
         <section
-          className="lg:col-span-9 flex flex-col p-6 md:p-10 rounded-3xl border border-outline-variant/20 transition-all duration-500 ease-out"
+          className="lg:col-span-8 flex flex-col p-6 md:p-10 rounded-3xl border border-outline-variant/20 transition-all duration-500 ease-out"
           style={{
-            height: '70vh',
+            minHeight: '70vh',
             background: '#ffffff',
             boxShadow: '0 8px 32px rgba(139,168,142,0.08)',
           }}
-          onMouseOver={(e) => (e.currentTarget.style.boxShadow = '0 12px 40px rgba(139,168,142,0.12)')}
-          onMouseOut={(e) => (e.currentTarget.style.boxShadow = '0 8px 32px rgba(139,168,142,0.08)')}
         >
-          {/* Canvas Header */}
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pb-4 border-b border-outline-variant/10">
-            <div className="flex items-center gap-3 text-on-surface-variant">
-              <span className="material-symbols-outlined opacity-70" style={{ fontSize: '20px' }}>calendar_today</span>
-              <span className="font-headline-md text-headline-md text-on-surface">{today}</span>
-            </div>
-
-            <div className="flex items-center gap-6">
-              {/* Save Indicator */}
-              <div
-                className="flex items-center gap-1.5 text-outline font-label-md text-label-md transition-opacity duration-500"
-                style={{ opacity: showSaved ? 1 : 0 }}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>cloud_done</span>
-                Saved
+          <form onSubmit={handleSaveEntry} className="flex flex-col flex-grow">
+            {/* Canvas Header */}
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-outline-variant/10">
+              <div className="flex items-center gap-3 text-on-surface-variant">
+                <span className="material-symbols-outlined opacity-70" style={{ fontSize: '20px' }}>calendar_today</span>
+                <span className="font-headline-md text-headline-md text-on-surface">{today}</span>
               </div>
 
-              {/* Share Toggle */}
-              <div className="relative flex items-center group">
+              <div className="flex flex-wrap items-center gap-4">
                 <label className="inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
@@ -128,42 +176,77 @@ export default function Journal() {
                     checked={shareWithTherapist}
                     onChange={(e) => setShareWithTherapist(e.target.checked)}
                   />
-                  <div className="relative w-11 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:border-outline-variant after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                  <span className="ms-3 font-label-md text-label-md text-on-surface-variant select-none flex items-center gap-1.5">
-                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
+                  <div className="relative w-11 h-6 bg-surface-dim rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:border-outline-variant after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
+                  <span className="ms-3 font-label-md text-xs text-on-surface-variant select-none flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-base">
                       {shareWithTherapist ? 'lock' : 'lock_open'}
                     </span>
                     Share with therapist
                   </span>
                 </label>
-                {/* Tooltip */}
-                <div className="absolute bottom-full right-0 mb-3 w-64 bg-inverse-surface text-inverse-on-surface font-body-md text-sm p-3 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-20 pointer-events-none translate-y-2 group-hover:translate-y-0">
-                  When enabled, this specific entry will be visible in your therapist's dashboard prior to your next session.
-                  <div className="absolute -bottom-2 right-12 w-4 h-4 bg-inverse-surface rotate-45" />
-                </div>
               </div>
-            </div>
-          </header>
+            </header>
 
-          {/* Writing Area */}
-          <div className="flex-grow relative">
-            <textarea
-              className="w-full h-full bg-transparent resize-none outline-none border-0 focus:ring-0 font-body-lg text-body-lg text-on-surface placeholder:text-outline-variant/60 leading-relaxed p-0 m-0"
-              placeholder="What's on your mind today? Take your time, this is a safe space."
-              spellCheck={false}
-              value={journalText}
-              onChange={handleInput}
-            />
-            {/* Instruction text */}
-            {showInstruction && (
-              <div className="absolute bottom-0 left-0 right-0 py-4 text-center pointer-events-none transition-opacity duration-700">
-                <span className="bg-surface/50 backdrop-blur-sm px-4 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant inline-flex items-center gap-2 shadow-sm border border-outline-variant/10">
-                  <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>draw</span>
-                  Just start typing. Your thoughts are saved automatically.
-                </span>
+            {/* Title & Mood */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              <input
+                type="text"
+                placeholder="Optional entry title..."
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-label="Journal entry title"
+                className="md:col-span-2 bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+              />
+              <select
+                value={mood}
+                onChange={(e) => setMood(e.target.value)}
+                aria-label="Current mood"
+                className="bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                {MOODS.map((m) => (
+                  <option key={m} value={m}>Mood: {m}</option>
+                ))}
+              </select>
+            </div>
+
+            {saveMessage && (
+              <div role="status" className="mb-3 px-4 py-2 rounded-xl bg-primary-fixed/40 text-on-primary-fixed text-xs font-semibold flex items-center gap-2">
+                <span className="material-symbols-outlined text-sm text-primary">cloud_done</span>
+                {saveMessage}
               </div>
             )}
-          </div>
+
+            {errorMessage && (
+              <div role="alert" className="mb-3 px-4 py-2 rounded-xl bg-error-container text-on-error-container text-xs font-semibold">
+                {errorMessage}
+              </div>
+            )}
+
+            {/* Writing Area */}
+            <div className="flex-grow relative min-h-[260px]">
+              <textarea
+                className="w-full h-full min-h-[260px] bg-transparent resize-none outline-none border-0 focus:ring-0 font-body-lg text-body-lg text-on-surface placeholder:text-outline-variant/60 leading-relaxed p-0 m-0"
+                placeholder="What's on your mind today? Take your time, this is a safe space."
+                value={journalText}
+                onChange={(e) => { setJournalText(e.target.value); setErrorMessage(''); }}
+              />
+            </div>
+
+            <div className="pt-4 border-t border-outline-variant/10 flex items-center justify-between gap-4">
+              <span className="text-xs text-outline flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm">lock</span>
+                Private &amp; stored safely
+              </span>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-8 py-3 rounded-full bg-primary text-on-primary font-bold text-sm hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-base">save</span>
+                {saving ? 'Saving…' : 'Save Entry'}
+              </button>
+            </div>
+          </form>
         </section>
       </main>
     </div>

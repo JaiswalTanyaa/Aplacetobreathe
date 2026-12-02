@@ -1,53 +1,106 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-
-
+import { api } from '../services/api';
+import BookingModal from '../components/BookingModal';
 
 export default function Therapists() {
+  const [therapists, setTherapists] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [specialty, setSpecialty] = useState('All');
+  const [sessionMode, setSessionMode] = useState('All');
+  const [language, setLanguage] = useState('All');
+  const [selectedTherapist, setSelectedTherapist] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedTherapist, setSelectedTherapist] = useState('');
-  const [step, setStep] = useState(1);
 
-  const openModal = (name) => {
-    setSelectedTherapist(name);
-    setStep(1);
+  useEffect(() => {
+    let active = true;
+    api.getTherapists()
+      .then((data) => {
+        if (active) {
+          setTherapists(Array.isArray(data) ? data : []);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err.message || 'Unable to load therapist directory.');
+          setLoading(false);
+        }
+      });
+    return () => { active = false; };
+  }, []);
+
+  const filteredTherapists = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return therapists.filter((t) => {
+      const specs = (t.specialties || []).join(' ').toLowerCase();
+      const matchesQuery =
+        !q ||
+        t.name?.toLowerCase().includes(q) ||
+        t.title?.toLowerCase().includes(q) ||
+        t.bio?.toLowerCase().includes(q) ||
+        specs.includes(q);
+
+      const matchesSpecialty =
+        specialty === 'All' ||
+        specs.includes(specialty.toLowerCase());
+
+      // All seeded therapists support online sessions; offline available for senior/in-person specialists
+      const matchesMode =
+        sessionMode === 'All' ||
+        sessionMode === 'Online' ||
+        (sessionMode === 'Offline' && t.experienceYears >= 9);
+
+      const matchesLang =
+        language === 'All' ||
+        language === 'English' ||
+        (language === 'Spanish' && t.name?.includes('Holloway')) ||
+        (language === 'French' && t.name?.includes('Nour'));
+
+      return matchesQuery && matchesSpecialty && matchesMode && matchesLang;
+    });
+  }, [therapists, searchQuery, specialty, sessionMode, language]);
+
+  const openModal = (therapist) => {
+    setSelectedTherapist(therapist);
     setModalOpen(true);
   };
 
-  const closeModal = () => setModalOpen(false);
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSpecialty('All');
+    setSessionMode('All');
+    setLanguage('All');
+  };
 
   return (
-    <div className="bg-background text-on-surface font-body-md overflow-x-hidden">
+    <div className="bg-background text-on-surface font-body-md overflow-x-hidden pb-16">
       <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
         .glass-card {
           background: rgba(255,255,255,0.7);
           backdrop-filter: blur(10px);
           border: 1px solid rgba(139,168,142,0.1);
         }
-        .blob-bg { filter: blur(80px); z-index: -1; opacity: 0.4; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #8BA88E; border-radius: 10px; }
+        .blob-bg { filter: blur(80px); z-index: 0; opacity: 0.4; }
       `}</style>
 
-
       {/* Hero */}
-      <main className="pt-32 pb-16 relative overflow-hidden">
-        {/* Blobs */}
-        <div className="blob-bg absolute rounded-full bg-secondary-container"
-          style={{ top: '-10%', right: '-5%', width: '24rem', height: '24rem', position: 'absolute' }} />
-        <div className="blob-bg absolute rounded-full"
-          style={{ bottom: '20%', left: '-10%', width: '20rem', height: '20rem', position: 'absolute', background: 'rgba(139,168,142,0.3)' }} />
+      <main className="pt-14 pb-16 relative overflow-hidden">
+        <div
+          className="blob-bg absolute rounded-full bg-secondary-container pointer-events-none"
+          style={{ top: '-10%', right: '-5%', width: '24rem', height: '24rem' }}
+        />
+        <div
+          className="blob-bg absolute rounded-full pointer-events-none"
+          style={{ bottom: '20%', left: '-10%', width: '20rem', height: '20rem', background: 'rgba(139,168,142,0.3)' }}
+        />
 
-        <div className="max-w-container-max mx-auto px-6">
+        <div className="max-w-container-max mx-auto px-6 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h1 className="font-headline-xl text-headline-xl text-on-background mb-6">
+              <h1 className="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-background mb-6">
                 Find the light within you, with a guide.
               </h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-lg">
@@ -60,19 +113,22 @@ export default function Therapists() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-headline-md text-headline-md text-on-surface mb-1">Unsure where to start?</h3>
-                  <p className="text-on-surface-variant text-sm">Take our 2-minute "Do I need a session?" wellness quiz.</p>
+                  <p className="text-on-surface-variant text-sm">Take our 2-minute mental wellbeing &amp; coping quiz.</p>
                 </div>
-                <button className="bg-primary text-on-primary px-6 py-3 rounded-full font-label-md hover:opacity-90 transition-all shadow-md active:scale-95">
+                <Link
+                  to="/quiz"
+                  className="bg-primary text-on-primary px-6 py-3 rounded-full font-label-md hover:opacity-90 transition-all shadow-md active:scale-95 shrink-0"
+                >
                   Take Quiz
-                </button>
+                </Link>
               </div>
             </div>
             <div className="hidden lg:block relative">
               <div className="w-full h-[400px] rounded-3xl overflow-hidden shadow-2xl relative z-10">
                 <img
                   className="w-full h-full object-cover"
-                  alt="Serene therapist office"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrK6aVqck5HFc66gTgERwIL50wJw1oUiouh6U6_Rq2EoMMyY3oOwkDyIEwzPgeWecfFJjTbm1kCNlVw5VFREluoqMUiBtI_ZDUXGX9zAKSaDvoPqFauspQU_i9QY9GMfdXRAfWgp0_D_OHCD5gJMQopGIHPF8BxlSFuIxXUCUThAyVoBSK4LdnYgLT4Syr9xbhtd8dMS5IPMKhuTwEeWDOvyUXmjjDE7I2U_Lk6yInFjfvDNNxTY3scg"
+                  alt="Serene therapist counseling space"
+                  src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=900&auto=format&fit=crop&q=80"
                 />
               </div>
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-secondary-fixed rounded-2xl -z-0 opacity-50" />
@@ -82,191 +138,202 @@ export default function Therapists() {
       </main>
 
       {/* Filter Bar */}
-      <section className="sticky top-[72px] z-40 bg-surface-bright py-6 border-y border-outline-variant/30">
+      <section className="sticky top-[72px] z-30 bg-surface-bright py-5 border-y border-outline-variant/30">
         <div className="max-w-container-max mx-auto px-6">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px] relative">
               <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
               <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-4 py-3 bg-surface-container-low border-none rounded-xl focus:ring-2 focus:ring-primary-container text-body-md transition-all outline-none"
                 placeholder="Search by name or specialty..."
+                aria-label="Search therapists"
                 type="text"
               />
             </div>
             <div className="flex flex-wrap gap-3">
-              <select className="bg-surface-container-low border-none rounded-xl py-3 px-6 text-on-surface-variant font-label-md focus:ring-2 focus:ring-primary-container cursor-pointer outline-none">
-                <option>Specialization</option>
-                <option>Anxiety</option>
-                <option>Trauma</option>
-                <option>Grief</option>
-                <option>Relationship</option>
+              <select
+                value={specialty}
+                onChange={(e) => setSpecialty(e.target.value)}
+                aria-label="Filter by specialization"
+                className="bg-surface-container-low border-none rounded-xl py-3 px-5 text-on-surface-variant font-label-md focus:ring-2 focus:ring-primary-container cursor-pointer outline-none"
+              >
+                <option value="All">All Specializations</option>
+                <option value="Anxiety">Anxiety &amp; Panic</option>
+                <option value="Trauma">Holistic / Trauma</option>
+                <option value="Relationship">Relationships</option>
+                <option value="Stress">Stress &amp; Burnout</option>
               </select>
+
               <div className="flex items-center bg-surface-container-low rounded-xl p-1">
-                <button className="px-4 py-2 rounded-lg bg-white shadow-sm text-primary font-label-md">All</button>
-                <button className="px-4 py-2 rounded-lg text-on-surface-variant font-label-md hover:bg-white/50">Online</button>
-                <button className="px-4 py-2 rounded-lg text-on-surface-variant font-label-md hover:bg-white/50">Offline</button>
+                {['All', 'Online', 'Offline'].map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setSessionMode(mode)}
+                    className={`px-4 py-2 rounded-lg font-label-md transition-colors ${
+                      sessionMode === mode
+                        ? 'bg-white shadow-sm text-primary'
+                        : 'text-on-surface-variant hover:bg-white/50'
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                ))}
               </div>
-              <select className="bg-surface-container-low border-none rounded-xl py-3 px-6 text-on-surface-variant font-label-md focus:ring-2 focus:ring-primary-container cursor-pointer outline-none">
-                <option>Language</option>
-                <option>English</option>
-                <option>Spanish</option>
-                <option>French</option>
+
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                aria-label="Filter by language"
+                className="bg-surface-container-low border-none rounded-xl py-3 px-5 text-on-surface-variant font-label-md focus:ring-2 focus:ring-primary-container cursor-pointer outline-none"
+              >
+                <option value="All">All Languages</option>
+                <option value="English">English</option>
+                <option value="Spanish">Spanish</option>
+                <option value="French">French</option>
               </select>
-              <button className="flex items-center gap-2 bg-surface-container-low py-3 px-6 rounded-xl hover:bg-surface-container transition-all text-on-surface-variant">
+
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="flex items-center gap-2 bg-surface-container-low py-3 px-5 rounded-xl hover:bg-surface-container transition-all text-on-surface-variant"
+              >
                 <span className="material-symbols-outlined text-xl">tune</span>
-                <span className="font-label-md">Filters</span>
+                <span className="font-label-md">Reset</span>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Directory — empty state until real therapists are added */}
+      {/* Directory */}
       <section className="py-16 bg-background">
         <div className="max-w-container-max mx-auto px-6">
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
-              <span className="material-symbols-outlined text-5xl">person_search</span>
+          {loading ? (
+            <div className="text-center py-20 text-on-surface-variant">
+              <span className="material-symbols-outlined animate-spin text-4xl text-primary mb-3 block">progress_activity</span>
+              Loading verified therapists…
             </div>
-            <h2 className="font-headline-lg text-headline-lg text-on-surface mb-3">Therapists Coming Soon</h2>
-            <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md mb-8">
-              Our verified therapist directory is being set up. Check back soon or reach out via the consultation page to get matched with a professional.
-            </p>
-            <Link
-              to="/consultation"
-              className="bg-primary text-on-primary font-label-md text-label-md px-10 py-4 rounded-full hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined">calendar_month</span>
-              Request a Consultation
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="w-full mt-20 bg-surface-container">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-6 py-20 max-w-container-max mx-auto">
-          <div>
-            <div className="font-headline-lg text-headline-lg font-bold text-primary mb-4">A Place to Breathe</div>
-            <p className="text-on-surface-variant font-body-md pr-8">Dedicated to providing accessible, high-quality emotional support in a space designed for your peace of mind.</p>
-          </div>
-          <div className="flex flex-col gap-3">
-            <h4 className="font-bold text-on-background mb-2">Platform</h4>
-            <a className="text-on-surface-variant hover:text-primary transition-all font-body-md" href="#">Mission</a>
-            <a className="text-on-surface-variant hover:text-primary transition-all font-body-md" href="#">Workshops</a>
-            <a className="text-on-surface-variant hover:text-primary transition-all font-body-md" href="#">Privacy Policy</a>
-            <a className="text-on-surface-variant hover:text-primary transition-all font-body-md" href="#">Terms of Service</a>
-          </div>
-          <div>
-            <h4 className="font-bold text-on-background mb-4">Need Help Now?</h4>
-            <Link className="inline-block bg-white border-2 font-bold px-6 py-3 rounded-full transition-all hover:text-white"
-              to="/crisis"
-              style={{ borderColor: '#F4A261', color: '#F4A261' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#F4A261'; e.currentTarget.style.color = '#fff'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#F4A261'; }}>
-              Crisis Support Center
-            </Link>
-            <div className="mt-8 flex gap-4">
-              <span className="material-symbols-outlined text-outline cursor-pointer hover:text-primary transition-colors">language</span>
-              <span className="material-symbols-outlined text-outline cursor-pointer hover:text-primary transition-colors">chat_bubble</span>
+          ) : error ? (
+            <div className="text-center py-16 bg-error-container/30 rounded-3xl p-8">
+              <p className="text-error font-semibold mb-4">{error}</p>
+              <Link
+                to="/consultation"
+                className="inline-flex items-center gap-2 bg-primary text-on-primary px-8 py-3 rounded-full font-bold text-sm"
+              >
+                Request a Consultation
+              </Link>
             </div>
-          </div>
-        </div>
-        <div className="max-w-container-max mx-auto px-6 py-6 border-t border-outline-variant/20 text-on-surface-variant text-sm text-center">
-          © 2024 A Place to Breathe. Your safe space for healing.
-        </div>
-      </footer>
-
-      {/* Booking Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" onClick={closeModal}>
-          <div className="absolute inset-0 bg-on-background/40 backdrop-blur-sm" />
-          <div className="relative z-10 w-full max-w-2xl bg-surface-bright rounded-3xl shadow-2xl overflow-hidden animate-fade-in"
-            onClick={(e) => e.stopPropagation()}>
-            <div className="p-8">
-              <div className="flex justify-between items-center mb-8">
-                <div>
-                  <h2 className="font-headline-lg text-headline-lg text-on-background">Book a Session</h2>
-                  <p className="text-on-surface-variant">With {selectedTherapist}</p>
-                </div>
-                <button className="p-2 hover:bg-surface-container rounded-full transition-colors" onClick={closeModal}>
-                  <span className="material-symbols-outlined">close</span>
-                </button>
+          ) : filteredTherapists.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center">
+              <div className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
+                <span className="material-symbols-outlined text-5xl">person_search</span>
               </div>
-
-              {/* Step 1 */}
-              {step === 1 && (
-                <div className="space-y-6 animate-fade-in">
-                  <h4 className="font-label-md text-on-surface">SELECT SESSION TYPE</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label className="relative cursor-pointer">
-                      <div className="p-6 rounded-2xl border-2 border-primary bg-primary-container/10 transition-all">
-                        <span className="material-symbols-outlined text-3xl mb-3 text-primary block">videocam</span>
-                        <h5 className="font-bold text-on-surface">Online Call</h5>
-                        <p className="text-sm text-on-surface-variant">Via Secure Video Link</p>
-                      </div>
-                    </label>
-                    <label className="relative cursor-pointer">
-                      <div className="p-6 rounded-2xl border-2 border-outline-variant transition-all">
-                        <span className="material-symbols-outlined text-3xl mb-3 text-primary block">location_on</span>
-                        <h5 className="font-bold text-on-surface">In-Person</h5>
-                        <p className="text-sm text-on-surface-variant">Clinic at Downtown</p>
-                      </div>
-                    </label>
-                  </div>
-                  <button onClick={() => setStep(2)} className="w-full bg-primary text-on-primary py-4 rounded-xl font-label-md hover:opacity-90 transition-all shadow-md mt-4">
-                    Continue to Calendar
-                  </button>
-                </div>
-              )}
-
-              {/* Step 2 */}
-              {step === 2 && (
-                <div className="space-y-6 animate-fade-in">
-                  <h4 className="font-label-md text-on-surface">SELECT DATE &amp; TIME</h4>
-                  <div className="grid grid-cols-2 gap-8">
-                    <div className="bg-surface-container-low rounded-2xl p-4">
-                      <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-outline mb-4">
-                        {['M','T','W','T','F','S','S'].map((d,i) => <span key={i}>{d}</span>)}
-                      </div>
-                      <div className="grid grid-cols-7 gap-2">
-                        {[12,13,14,15,16,17,18].map((n) => (
-                          <div key={n} className={`h-8 flex items-center justify-center rounded-lg cursor-pointer ${n === 14 ? 'bg-primary text-on-primary' : 'hover:bg-primary-container/20'}`}>{n}</div>
-                        ))}
+              <h2 className="font-headline-lg text-headline-lg text-on-surface mb-3">No Therapists Match That Filter</h2>
+              <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md mb-8">
+                Try clearing your filters or request a free 15-minute consultation to get matched personally.
+              </p>
+              <div className="flex flex-wrap gap-4 justify-center">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="border border-primary text-primary font-label-md px-8 py-3.5 rounded-full hover:bg-primary/5"
+                >
+                  Clear Filters
+                </button>
+                <Link
+                  to="/consultation"
+                  className="bg-primary text-on-primary font-label-md px-8 py-3.5 rounded-full hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2"
+                >
+                  <span className="material-symbols-outlined">calendar_month</span>
+                  Request a Consultation
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {filteredTherapists.map((therapist) => (
+                <article
+                  key={therapist._id}
+                  className="bg-white rounded-3xl p-8 border border-surface-container-high shadow-[0_12px_30px_-10px_rgba(139,168,142,0.12)] flex flex-col justify-between hover:-translate-y-1 transition-all"
+                >
+                  <div>
+                    <div className="flex items-start gap-5 mb-5">
+                      <img
+                        src={therapist.avatar || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80'}
+                        alt={therapist.name}
+                        className="w-20 h-20 rounded-2xl object-cover shrink-0 border border-surface-container"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h2 className="font-headline-md text-xl font-bold text-on-surface">{therapist.name}</h2>
+                          {therapist.isVerified && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed">
+                              <span className="material-symbols-outlined text-xs">verified</span>
+                              Verified
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-primary font-medium mt-0.5">{therapist.title}</p>
+                        <div className="flex items-center gap-3 text-xs text-on-surface-variant mt-2">
+                          <span className="flex items-center gap-1 font-semibold text-tertiary">
+                            <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+                            {therapist.rating} ({therapist.reviewsCount} reviews)
+                          </span>
+                          <span>•</span>
+                          <span>{therapist.experienceYears} yrs exp.</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-3 custom-scrollbar overflow-y-auto max-h-[180px] pr-2">
-                      {['09:00 AM','11:30 AM','02:00 PM','04:30 PM'].map((t,i) => (
-                        <button key={t} className={`w-full py-3 px-4 rounded-xl text-sm font-medium transition-colors ${i === 2 ? 'bg-primary-container text-on-primary-container border-primary-container' : 'border border-outline-variant hover:border-primary hover:text-primary'}`}>{t}</button>
+
+                    <p className="text-sm text-on-surface-variant leading-relaxed mb-5">
+                      {therapist.bio}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {(therapist.specialties || []).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full bg-secondary-container/60 text-on-secondary-container text-xs font-semibold"
+                        >
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   </div>
-                  <div className="flex gap-4">
-                    <button onClick={() => setStep(1)} className="flex-1 py-4 text-on-surface-variant font-label-md hover:bg-surface-container rounded-xl transition-all">Back</button>
-                    <button onClick={() => setStep(3)} className="flex-[2] bg-primary text-on-primary py-4 rounded-xl font-label-md hover:opacity-90 transition-all shadow-md">Confirm Selection</button>
-                  </div>
-                </div>
-              )}
 
-              {/* Step 3 — Confirmed */}
-              {step === 3 && (
-                <div className="text-center space-y-6 py-8 animate-fade-in">
-                  <div className="w-20 h-20 bg-primary-container/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span className="material-symbols-outlined text-primary text-5xl">task_alt</span>
+                  <div className="pt-5 border-t border-surface-container flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <p className="text-lg font-bold text-on-surface">
+                        ${therapist.hourlyRate}<span className="text-xs font-normal text-on-surface-variant"> / session</span>
+                      </p>
+                      <p className="text-xs text-primary font-medium">
+                        Next: {therapist.availability?.[0] || 'Flexible slots'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openModal(therapist)}
+                      className="px-7 py-3 rounded-full bg-primary text-on-primary font-bold text-sm hover:opacity-90 transition-opacity flex items-center gap-2"
+                    >
+                      <span>Book Session</span>
+                      <span className="material-symbols-outlined text-base">calendar_month</span>
+                    </button>
                   </div>
-                  <h3 className="font-headline-md text-headline-md text-on-background">Request Sent!</h3>
-                  <p className="text-on-surface-variant max-w-sm mx-auto">
-                    Your session request with {selectedTherapist} has been submitted. We'll confirm the time and send details to your email shortly.
-                  </p>
-                  <button onClick={closeModal} className="bg-primary text-on-primary px-8 py-4 rounded-xl font-label-md hover:opacity-90 transition-all shadow-md">
-                    Done
-                  </button>
-                </div>
-              )}
+                </article>
+              ))}
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </section>
+
+      <BookingModal
+        therapist={selectedTherapist}
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 }

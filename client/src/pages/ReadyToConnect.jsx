@@ -95,16 +95,18 @@ export default function ReadyToConnect() {
             </p>
 
             <div className="w-full flex flex-col gap-4">
-              <button
-                className="w-full text-on-primary font-label-md text-label-md py-4 rounded-full transition-colors shadow-sm active:scale-[0.98]"
+              <Link
+                to="/join"
+                className="w-full text-on-primary font-label-md text-label-md py-4 rounded-full transition-colors shadow-sm active:scale-[0.98] block text-center"
                 style={{ background: '#F4A261' }}
               >
                 Sign Up to Book
-              </button>
-              <Link to="/therapists">
-                <button className="w-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md py-4 rounded-full transition-colors active:scale-[0.98]">
-                  Continue Browsing
-                </button>
+              </Link>
+              <Link
+                to="/therapists"
+                className="w-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md py-4 rounded-full transition-colors active:scale-[0.98] block text-center"
+              >
+                Continue Browsing
               </Link>
             </div>
 

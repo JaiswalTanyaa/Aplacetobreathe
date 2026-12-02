@@ -66,18 +66,24 @@ export default function SaveYourProgress() {
             </p>
 
             <div className="w-full space-y-4">
-              <button className="w-full bg-primary text-on-primary font-label-md text-label-md py-4 px-6 rounded-full hover:bg-primary/90 transition-all active:scale-[0.98]"
-                style={{ boxShadow: '0 8px 16px rgba(139,168,142,0.2)' }}>
+              <Link
+                to="/join"
+                className="block w-full bg-primary text-on-primary font-label-md text-label-md py-4 px-6 rounded-full hover:bg-primary/90 transition-all active:scale-[0.98] text-center"
+                style={{ boxShadow: '0 8px 16px rgba(139,168,142,0.2)' }}
+              >
                 Create Free Account
-              </button>
-              <button className="w-full bg-transparent text-secondary border border-outline-variant font-label-md text-label-md py-4 px-6 rounded-full hover:bg-surface-variant/30 hover:border-outline transition-all active:scale-[0.98]">
+              </Link>
+              <Link
+                to="/explore"
+                className="block w-full bg-transparent text-secondary border border-outline-variant font-label-md text-label-md py-4 px-6 rounded-full hover:bg-surface-variant/30 hover:border-outline transition-all active:scale-[0.98] text-center"
+              >
                 Maybe Later
-              </button>
+              </Link>
             </div>
 
             <p className="font-body-md text-outline mt-6" style={{ fontSize: '12px' }}>
               By continuing, you agree to our{' '}
-              <a className="underline hover:text-primary transition-colors" href="#">Terms</a> and{' '}
+              <Link className="underline hover:text-primary transition-colors" to="/about">Terms</Link> and{' '}
               <Link className="underline hover:text-primary transition-colors" to="/privacy">Privacy Policy</Link>.
             </p>
           </div>

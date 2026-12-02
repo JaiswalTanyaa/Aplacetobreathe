@@ -1,102 +1,115 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'https://aplacetobreathe.onrender.com/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
+
+async function requestJson(url, options = {}) {
+  const res = await fetch(url, options);
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    const err = new Error(data?.error || data?.message || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
 
 export const api = {
   // Health
   async getHealth() {
-    const res = await fetch(`${API_BASE}/health`);
-    return res.json();
+    return requestJson(`${API_BASE}/health`);
+  },
+
+  // Auth (Firebase status / session sync)
+  async getAuthStatus() {
+    return requestJson(`${API_BASE}/auth/status`);
+  },
+
+  async syncSession(payload) {
+    return requestJson(`${API_BASE}/auth/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
   },
 
   // Therapists
   async getTherapists() {
-    const res = await fetch(`${API_BASE}/therapists`);
-    if (!res.ok) throw new Error('Failed to fetch therapists');
-    return res.json();
+    return requestJson(`${API_BASE}/therapists`);
   },
 
   async createTherapist(data) {
-    const res = await fetch(`${API_BASE}/therapists`, {
+    return requestJson(`${API_BASE}/therapists`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to create therapist');
-    return res.json();
+  },
+
+  async deleteTherapist(id) {
+    return requestJson(`${API_BASE}/therapists/${id}`, {
+      method: 'DELETE',
+    });
   },
 
   // Bookings
   async getBookings() {
-    const res = await fetch(`${API_BASE}/bookings`);
-    if (!res.ok) throw new Error('Failed to fetch bookings');
-    return res.json();
+    return requestJson(`${API_BASE}/bookings`);
   },
 
   async createBooking(bookingData) {
-    const res = await fetch(`${API_BASE}/bookings`, {
+    return requestJson(`${API_BASE}/bookings`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bookingData),
     });
-    if (!res.ok) throw new Error('Failed to create booking');
-    return res.json();
   },
 
   async cancelBooking(id) {
-    const res = await fetch(`${API_BASE}/bookings/${id}`, {
+    return requestJson(`${API_BASE}/bookings/${id}`, {
       method: 'DELETE',
     });
-    if (!res.ok) throw new Error('Failed to cancel booking');
-    return res.json();
   },
 
   // Journal
   async getJournalEntries() {
-    const res = await fetch(`${API_BASE}/journal`);
-    if (!res.ok) throw new Error('Failed to fetch journal entries');
-    return res.json();
+    return requestJson(`${API_BASE}/journal`);
   },
 
   async createJournalEntry(entryData) {
-    const res = await fetch(`${API_BASE}/journal`, {
+    return requestJson(`${API_BASE}/journal`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(entryData),
     });
-    if (!res.ok) throw new Error('Failed to save journal entry');
-    return res.json();
   },
 
   async deleteJournalEntry(id) {
-    const res = await fetch(`${API_BASE}/journal/${id}`, {
+    return requestJson(`${API_BASE}/journal/${id}`, {
       method: 'DELETE',
     });
-    if (!res.ok) throw new Error('Failed to delete journal entry');
-    return res.json();
   },
 
   // Community
   async getCommunityPosts(category = 'All') {
     const query = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
-    const res = await fetch(`${API_BASE}/community${query}`);
-    if (!res.ok) throw new Error('Failed to fetch community posts');
-    return res.json();
+    return requestJson(`${API_BASE}/community${query}`);
   },
 
   async createCommunityPost(postData) {
-    const res = await fetch(`${API_BASE}/community`, {
+    return requestJson(`${API_BASE}/community`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(postData),
     });
-    if (!res.ok) throw new Error('Failed to post community thought');
-    return res.json();
   },
 
   async likePost(id) {
-    const res = await fetch(`${API_BASE}/community/${id}/like`, {
+    return requestJson(`${API_BASE}/community/${id}/like`, {
       method: 'POST',
     });
-    if (!res.ok) throw new Error('Failed to like post');
-    return res.json();
   },
 };

@@ -1,143 +1,147 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function CommunityHub() {
-  return (
-    <div className="bg-background text-on-surface font-body-md overflow-x-hidden">
+  const [modalOpen, setModalOpen] = useState(false);
+  const [circleChoice, setCircleChoice] = useState('The Calm Circle');
+  const [contactInput, setContactInput] = useState('');
+  const [requested, setRequested] = useState(false);
 
+  const handleRequestSubmit = (e) => {
+    e.preventDefault();
+    if (!contactInput.trim()) return;
+    setRequested(true);
+  };
+
+  return (
+    <div className="bg-background text-on-surface font-body-md overflow-x-hidden pb-16">
       <style>{`
         .organic-blob {
           border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
           filter: blur(40px);
-          z-index: -1;
+          z-index: 0;
           opacity: 0.15;
           position: absolute;
         }
         .soft-card {
-          background: rgba(255,255,255,0.7);
+          background: rgba(255,255,255,0.75);
           backdrop-filter: blur(10px);
-          border: 1px solid rgba(139,168,142,0.1);
-        }
-        .crisis-pulse { animation: pulse-coral 3s infinite; }
-        @keyframes pulse-coral {
-          0%   { box-shadow: 0 0 0 0 rgba(244,162,97,0.4); }
-          70%  { box-shadow: 0 0 0 10px rgba(244,162,97,0); }
-          100% { box-shadow: 0 0 0 0 rgba(244,162,97,0); }
+          border: 1px solid rgba(139,168,142,0.12);
         }
       `}</style>
 
-
       <main className="pt-4 relative min-h-screen">
         {/* Background Blobs */}
-        <div className="organic-blob bg-primary-container" style={{ width: '24rem', height: '24rem', top: '5rem', left: '-5rem' }} />
-        <div className="organic-blob bg-secondary-container" style={{ width: '30rem', height: '30rem', top: '40%', right: '-5rem' }} />
+        <div className="organic-blob bg-primary-container pointer-events-none" style={{ width: '24rem', height: '24rem', top: '5rem', left: '-5rem' }} />
+        <div className="organic-blob bg-secondary-container pointer-events-none" style={{ width: '30rem', height: '30rem', top: '40%', right: '-5rem' }} />
 
         {/* Hero Section */}
-        <section className="max-w-container-max mx-auto px-6 py-20 flex flex-col md:flex-row items-center gap-12">
+        <section className="max-w-container-max mx-auto px-6 py-16 flex flex-col md:flex-row items-center gap-12 relative z-10">
           <div className="flex-1 space-y-6">
-            <h1 className="font-headline-xl text-headline-xl text-primary">Your Safe Space for Connection</h1>
+            <h1 className="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-primary">
+              Your Safe Space for Connection
+            </h1>
             <p className="text-body-lg text-on-surface-variant max-w-xl">
-              Healing is rarely a solitary journey. Join our moderated WhatsApp groups to find peers who truly understand what you're going through, in a space built on privacy and kindness.
+              Healing is rarely a solitary journey. Join our moderated peer circles to find others who truly understand what you're going through, in a space built on privacy and kindness.
             </p>
-            <div className="pt-4">
+            <div className="pt-4 flex flex-wrap gap-4">
               <button
-                className="text-white px-10 py-4 rounded-full font-headline-md shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-3"
+                type="button"
+                onClick={() => { setRequested(false); setModalOpen(true); }}
+                className="text-white px-8 py-4 rounded-full font-headline-md shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-3"
                 style={{ background: '#F4A261' }}
               >
                 <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>groups</span>
-                Join our WhatsApp Community
+                Join Community Circle
               </button>
-              <p className="mt-4 text-sm text-outline flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                End-to-end encrypted and peer-moderated
-              </p>
+              <Link
+                to="/community"
+                className="px-8 py-4 rounded-full border border-primary text-primary font-headline-md hover:bg-primary/5 transition-all"
+              >
+                Visit Stories Forum
+              </Link>
             </div>
+            <p className="mt-2 text-sm text-outline flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">verified_user</span>
+              End-to-end encrypted and peer-moderated
+            </p>
           </div>
           <div className="flex-1 relative">
             <img
-              className="w-full h-auto rounded-[2rem] shadow-sm"
+              className="w-full h-auto rounded-[2rem] shadow-sm object-cover aspect-[4/3]"
               alt="Diverse people sitting in a supportive circle"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDbQkHOoY0v5g957njBBM__L0d90kPpFvh2CegrdJs76mvKphn3M8jveGN_RRLbzYzdpZdclv6kyKTBUl6b-hB-NDUj72li6taj34LAs0ppwIMIv6db43Jb6D91ZU5WyhRUzDOerkfxLeG-LQXBBO2zBuLJTPJAYeqBu7P0hrMZiyO9KvXbF1r9SSevsJDBJKz1ddfnDl6DTler0ukLXadoeSXoH8fnIkhkXWshVvX6BHYhE0hYA7oyQ"
+              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=80"
             />
           </div>
         </section>
 
         {/* Community Groups Bento */}
-        <section className="max-w-container-max mx-auto px-6 py-20">
+        <section className="max-w-container-max mx-auto px-6 py-16 relative z-10">
           <div className="mb-12 text-center">
             <h2 className="font-headline-lg text-headline-lg text-primary">Find Your Focus Group</h2>
             <p className="text-body-md text-on-surface-variant">We host several specialized circles to ensure you're connecting with those on a similar path.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Group 1 */}
-            <div className="soft-card p-8 rounded-[2rem] flex flex-col gap-4 hover:-translate-y-1 transition-transform">
-              <div className="w-12 h-12 bg-primary-container/20 rounded-full flex items-center justify-center text-primary">
-                <span className="material-symbols-outlined">spa</span>
+            {[
+              { icon: 'spa', bg: 'bg-primary-container/20 text-primary', title: 'The Calm Circle', desc: 'A gentle space focused on daily mindfulness, anxiety management, and sharing peaceful moments.', members: '152 Members Active' },
+              { icon: 'night_shelter', bg: 'bg-secondary-container/30 text-secondary', title: 'The Resilience Room', desc: 'Deep support for those navigating grief, trauma recovery, or major life transitions with focused peer listeners.', members: '89 Members Active' },
+              { icon: 'wb_sunny', bg: 'bg-tertiary-container/20 text-tertiary', title: 'Workshop Alumni', desc: 'For those who have completed our core workshops and want to maintain long-term progress together.', members: '314 Members Active' },
+            ].map((g) => (
+              <div key={g.title} className="soft-card p-8 rounded-[2rem] flex flex-col gap-4 hover:-translate-y-1 transition-transform">
+                <div className={`w-12 h-12 ${g.bg} rounded-full flex items-center justify-center`}>
+                  <span className="material-symbols-outlined">{g.icon}</span>
+                </div>
+                <h3 className="font-headline-md text-headline-md text-primary">{g.title}</h3>
+                <p className="text-body-md text-on-surface-variant flex-grow">{g.desc}</p>
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-label-md font-label-md text-outline">{g.members}</span>
+                  <button
+                    type="button"
+                    onClick={() => { setCircleChoice(g.title); setRequested(false); setModalOpen(true); }}
+                    className="text-xs font-bold text-primary hover:underline"
+                  >
+                    Join →
+                  </button>
+                </div>
               </div>
-              <h3 className="font-headline-md text-headline-md text-primary">The Calm Circle</h3>
-              <p className="text-body-md text-on-surface-variant flex-grow">A gentle space focused on daily mindfulness, anxiety management, and sharing peaceful moments.</p>
-              <span className="text-label-md font-label-md text-outline">152 Members Active</span>
-            </div>
-            {/* Group 2 */}
-            <div className="soft-card p-8 rounded-[2rem] flex flex-col gap-4 hover:-translate-y-1 transition-transform">
-              <div className="w-12 h-12 bg-secondary-container/30 rounded-full flex items-center justify-center text-secondary">
-                <span className="material-symbols-outlined">night_shelter</span>
-              </div>
-              <h3 className="font-headline-md text-headline-md text-primary">The Resilience Room</h3>
-              <p className="text-body-md text-on-surface-variant flex-grow">Deep support for those navigating grief, trauma recovery, or major life transitions with focused peer listeners.</p>
-              <span className="text-label-md font-label-md text-outline">89 Members Active</span>
-            </div>
-            {/* Group 3 */}
-            <div className="soft-card p-8 rounded-[2rem] flex flex-col gap-4 hover:-translate-y-1 transition-transform">
-              <div className="w-12 h-12 bg-tertiary-container/20 rounded-full flex items-center justify-center text-tertiary">
-                <span className="material-symbols-outlined">wb_sunny</span>
-              </div>
-              <h3 className="font-headline-md text-headline-md text-primary">Workshop Alumni</h3>
-              <p className="text-body-md text-on-surface-variant flex-grow">For those who have completed our core workshops and want to maintain long-term progress together.</p>
-              <span className="text-label-md font-label-md text-outline">314 Members Active</span>
-            </div>
+            ))}
           </div>
         </section>
 
         {/* Privacy & Safety */}
-        <section className="bg-surface-container-low py-20">
+        <section className="bg-surface-container-low py-20 relative z-10">
           <div className="max-w-container-max mx-auto px-6 flex flex-col md:flex-row items-center gap-16">
             <div className="md:w-1/2">
               <img
-                className="w-full rounded-[2rem] shadow-md"
-                alt="Digital privacy padlock art"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGRpCoPagTffdWTyxmqwpnuxG-PJ-Zv01gji56PqaCM0dPpnKhrCRujNl-VmAa9UVXTwKTZj396wqhQF-xZFh6cMP7DYalQA8lKIvOWbRxwXKT1ocPN1KY5SYs553NBgosrkzLxbP5fHwYcADHePhO7eN7KpUlbzHDyeUmsrqj89ZuSNAXOMWXjG05_ALFcS6wT5ZRPPkm8Hvzsmd6Y-vDLrFDqasvPW_y-uclLOyg-YPWcafupXOchw"
+                className="w-full rounded-[2rem] shadow-md aspect-[4/3] object-cover"
+                alt="Calm sanctuary journal representing privacy"
+                src="https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?w=900&auto=format&fit=crop&q=80"
               />
             </div>
             <div className="md:w-1/2 space-y-6">
               <h2 className="font-headline-lg text-headline-lg text-primary">Privacy is Our Priority</h2>
               <p className="text-body-lg text-on-surface-variant">
-                We understand the vulnerability of sharing. Our WhatsApp community is managed through a "Community" structure, which means your phone number is hidden from most members, visible only to admins unless you interact directly.
+                We understand the vulnerability of sharing. Our community structure keeps your phone number and personal details hidden from other members.
               </p>
               <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary mt-1">check_circle</span>
-                  <span className="text-body-md">Vetted entry for all new members to prevent spam.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary mt-1">check_circle</span>
-                  <span className="text-body-md">Strict no-screenshot policy to protect shared stories.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-primary mt-1">check_circle</span>
-                  <span className="text-body-md">24/7 volunteer moderators who ensure the space remains kind.</span>
-                </li>
+                {[
+                  'Vetted entry for all new members to prevent spam.',
+                  'Strict no-screenshot policy to protect shared stories.',
+                  '24/7 volunteer moderators who ensure the space remains kind.',
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-primary mt-1">check_circle</span>
+                    <span className="text-body-md">{line}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </section>
 
         {/* Community Guidelines */}
-        <section className="max-w-container-max mx-auto px-6 py-20">
+        <section className="max-w-container-max mx-auto px-6 py-16 relative z-10">
           <div className="soft-card p-12 rounded-[3rem] shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 text-primary/10">
-              <span className="material-symbols-outlined" style={{ fontSize: '120px' }}>volunteer_activism</span>
-            </div>
             <h2 className="font-headline-lg text-headline-lg text-primary mb-8">Our Community Heartbeat</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
               {[
@@ -159,11 +163,13 @@ export default function CommunityHub() {
         </section>
 
         {/* Final CTA */}
-        <section className="max-w-container-max mx-auto px-6 py-20 text-center">
+        <section className="max-w-container-max mx-auto px-6 py-12 text-center relative z-10">
           <div className="max-w-2xl mx-auto space-y-8">
             <h2 className="font-headline-xl text-headline-xl text-primary">Ready to breathe together?</h2>
             <p className="text-body-lg text-on-surface-variant">Your tribe is waiting. Tap the button below to request an invitation to our main community hub.</p>
             <button
+              type="button"
+              onClick={() => { setRequested(false); setModalOpen(true); }}
               className="text-white px-12 py-5 rounded-full font-headline-md shadow-xl hover:scale-105 active:scale-95 transition-all"
               style={{ background: '#F4A261' }}
             >
@@ -173,30 +179,75 @@ export default function CommunityHub() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full mt-20 bg-surface-container">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-6 py-20 max-w-container-max mx-auto">
-          <div className="space-y-4">
-            <h3 className="font-headline-lg text-headline-lg font-bold text-primary">A Place to Breathe</h3>
-            <p className="text-on-surface-variant font-body-md max-w-xs">A safe, digital sanctuary for emotional refuge and collective healing. Take a breath, you are not alone.</p>
-          </div>
-          <div className="flex flex-col gap-3">
-            <h4 className="font-headline-md text-headline-md text-primary">Navigation</h4>
-            <Link className="text-on-surface-variant hover:text-primary transition-all font-body-md" to="/">Mission</Link>
-            <Link className="text-on-surface-variant hover:text-primary transition-all font-body-md" to="/workshops">Workshops</Link>
-            <Link className="text-primary font-bold transition-all font-body-md" to="/community-hub">Community</Link>
-            <Link className="text-on-surface-variant hover:text-primary transition-all font-body-md" to="/crisis">Crisis Support</Link>
-          </div>
-          <div className="flex flex-col gap-3">
-            <h4 className="font-headline-md text-headline-md text-primary">Legal</h4>
-            <Link className="text-on-surface-variant hover:text-primary transition-all font-body-md" to="/privacy">Privacy Policy</Link>
-            <a className="text-on-surface-variant hover:text-primary transition-all font-body-md" href="#">Terms of Service</a>
-            <div className="pt-4">
-              <p className="text-on-surface-variant text-sm">© 2024 A Place to Breathe. Your safe space for healing.</p>
+      {/* Request Access Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => setModalOpen(false)}>
+          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-surface-container-high" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-headline-md text-xl font-bold text-on-surface">Request Circle Invite</h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="p-2 rounded-full hover:bg-surface-container">
+                <span className="material-symbols-outlined">close</span>
+              </button>
             </div>
+            {requested ? (
+              <div className="py-6 text-center space-y-4">
+                <span className="material-symbols-outlined text-5xl text-primary">check_circle</span>
+                <p className="font-bold text-on-surface">Invitation Request Received</p>
+                <p className="text-sm text-on-surface-variant">
+                  Our moderators will send your private invite for <strong>{circleChoice}</strong> to <strong>{contactInput}</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-8 py-2.5 rounded-full bg-primary text-on-primary text-sm font-bold"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleRequestSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1" htmlFor="circle-select">
+                    Focus Group
+                  </label>
+                  <select
+                    id="circle-select"
+                    value={circleChoice}
+                    onChange={(e) => setCircleChoice(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#fbf9f5] border border-outline-variant/50 text-sm outline-none"
+                  >
+                    <option>The Calm Circle</option>
+                    <option>The Resilience Room</option>
+                    <option>Workshop Alumni</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1" htmlFor="invite-email">
+                    Email Address
+                  </label>
+                  <input
+                    id="invite-email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    value={contactInput}
+                    onChange={(e) => setContactInput(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#fbf9f5] border border-outline-variant/50 text-sm outline-none"
+                  />
+                </div>
+                <div className="flex justify-end gap-3 pt-2">
+                  <button type="button" onClick={() => setModalOpen(false)} className="px-5 py-2.5 rounded-full border border-outline-variant text-sm">
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-7 py-2.5 rounded-full bg-primary text-on-primary text-sm font-bold">
+                    Request Access
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
-      </footer>
+      )}
     </div>
   );
 }

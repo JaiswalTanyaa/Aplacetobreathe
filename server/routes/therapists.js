@@ -4,23 +4,23 @@ const Therapist = require('../models/Therapist');
 const { isDbConnected } = require('../config/db');
 const { initialTherapists } = require('../seed/seedData');
 
-// Memory fallback store
+// Memory fallback store (used when MongoDB is not connected)
 let fallbackTherapists = [...initialTherapists.map((t, idx) => ({ ...t, _id: `t-${idx + 1}` }))];
 
-// GET all therapists
+// ── GET all ──────────────────────────────────────────────────────────────────
 router.get('/', async (req, res) => {
   try {
     if (isDbConnected()) {
-      const therapists = await Therapist.find().sort({ rating: -1 });
+      const therapists = await Therapist.find().sort({ createdAt: -1 });
       return res.json(therapists);
     }
     return res.json(fallbackTherapists);
   } catch (error) {
-    res.status(500).json({ error: error.message, fallback: fallbackTherapists });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// GET single therapist
+// ── GET single ───────────────────────────────────────────────────────────────
 router.get('/:id', async (req, res) => {
   try {
     if (isDbConnected()) {
@@ -36,7 +36,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST new therapist
+// ── POST create ──────────────────────────────────────────────────────────────
 router.post('/', async (req, res) => {
   try {
     if (isDbConnected()) {
@@ -49,6 +49,44 @@ router.post('/', async (req, res) => {
     return res.status(201).json(newTherapist);
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+// ── PUT update ───────────────────────────────────────────────────────────────
+router.put('/:id', async (req, res) => {
+  try {
+    if (isDbConnected()) {
+      const updated = await Therapist.findByIdAndUpdate(
+        req.params.id,
+        req.body,
+        { new: true, runValidators: true }
+      );
+      if (!updated) return res.status(404).json({ message: 'Therapist not found' });
+      return res.json(updated);
+    }
+    const idx = fallbackTherapists.findIndex((t) => t._id === req.params.id);
+    if (idx === -1) return res.status(404).json({ message: 'Therapist not found' });
+    fallbackTherapists[idx] = { ...fallbackTherapists[idx], ...req.body };
+    return res.json(fallbackTherapists[idx]);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// ── DELETE ───────────────────────────────────────────────────────────────────
+router.delete('/:id', async (req, res) => {
+  try {
+    if (isDbConnected()) {
+      const deleted = await Therapist.findByIdAndDelete(req.params.id);
+      if (!deleted) return res.status(404).json({ message: 'Therapist not found' });
+      return res.json({ message: 'Therapist deleted' });
+    }
+    const before = fallbackTherapists.length;
+    fallbackTherapists = fallbackTherapists.filter((t) => t._id !== req.params.id);
+    if (fallbackTherapists.length === before) return res.status(404).json({ message: 'Therapist not found' });
+    return res.json({ message: 'Therapist deleted' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

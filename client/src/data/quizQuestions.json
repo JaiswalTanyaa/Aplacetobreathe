@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "category": "Breathwork & Nervous System",
+    "question": "Which phase of a breathing cycle most strongly stimulates the vagus nerve to slow heart rate?",
+    "options": [
+      "A quick, forceful sniff through the nose",
+      "A slow, extended exhalation",
+      "Rapid shallow chest breathing",
+      "Holding the breath at maximum tension"
+    ],
+    "correctIndex": 1,
+    "explanation": "Slow, extended exhalations activate lung stretch receptors and boost vagal nerve activity, releasing acetylcholine to gently lower heart rate and engage the parasympathetic 'rest-and-digest' system (Balban et al., Cell Reports Medicine, 2023)."
+  },
+  {
+    "id": 2,
+    "category": "Grounding Techniques",
+    "question": "In the '5-4-3-2-1' sensory grounding exercise for acute anxiety, what does the '4' typically invite you to notice?",
+    "options": [
+      "Four worries you want to solve tonight",
+      "Four things you can physically feel or touch",
+      "Four future goals for the week",
+      "Four calories or meals you ate today"
+    ],
+    "correctIndex": 1,
+    "explanation": "The 5-4-3-2-1 technique anchors attention in the present environment: 5 things you see, 4 things you can touch/feel, 3 sounds you hear, 2 scents you notice, and 1 slow breath or taste (Mayo Clinic Health System)."
+  },
+  {
+    "id": 3,
+    "category": "Cognitive Behavioral Science",
+    "question": "What does 'affect labeling'—putting a specific name to an emotion like 'I feel overwhelmed'—do in the brain?",
+    "options": [
+      "It amplifies amygdala panic signals indefinitely",
+      "It erases memory of the stressful event completely",
+      "It reduces amygdala reactivity and engages prefrontal regulation",
+      "It prevents the body from producing melatonin"
+    ],
+    "correctIndex": 2,
+    "explanation": "Neuroimaging studies by Lieberman et al. (Psychological Science) found that putting feelings into words decreases amygdala activity while activating the right ventrolateral prefrontal cortex, helping regulate emotional intensity."
+  },
+  {
+    "id": 4,
+    "category": "Sleep Hygiene",
+    "question": "According to Cognitive Behavioral Therapy for Insomnia (CBT-I), what should you do if you lie awake feeling tense for more than ~20 minutes?",
+    "options": [
+      "Stay in bed staring at the clock until morning",
+      "Check urgent work emails to tire your eyes",
+      "Get up briefly in dim light for a calm activity until sleepy",
+      "Drink a large iced coffee to reset your cycle"
+    ],
+    "correctIndex": 2,
+    "explanation": "Stimulus control in CBT-I keeps your bed mentally associated with sleep rather than frustration. Leaving bed briefly for a quiet, dim-lit activity and returning only when drowsy retrains your sleep drive (Sleep Foundation)."
+  },
+  {
+    "id": 5,
+    "category": "Attention & Nature",
+    "question": "In a 2019 Frontiers in Psychology field study, roughly how long in an outdoor natural setting produced the sharpest drop in cortisol?",
+    "options": [
+      "20 to 30 minutes",
+      "At least 6 continuous hours",
+      "Less than 15 seconds",
+      "Only overnight camping trips"
+    ],
+    "correctIndex": 0,
+    "explanation": "Hunter et al. (2019) found that spending 20 to 30 minutes sitting or walking in an outdoor nature setting produced the steepest drop in salivary cortisol, supporting Attention Restoration Theory."
+  },
+  {
+    "id": 6,
+    "category": "Burnout & Resilience",
+    "question": "Which three elements define psychologist Kristin Neff's evidence-based model of self-compassion?",
+    "options": [
+      "Perfectionism, hustle, and emotional suppression",
+      "Self-kindness, common humanity, and mindfulness",
+      "Avoidance, distraction, and positive-only thinking",
+      "Competition, comparison, and strict self-criticism"
+    ],
+    "correctIndex": 1,
+    "explanation": "Self-compassion combines self-kindness (warmth toward yourself), common humanity (recognizing struggle is shared by all humans), and mindfulness (observing feelings clearly without exaggeration) (Harvard Health)."
+  },
+  {
+    "id": 7,
+    "category": "Circadian Rhythm",
+    "question": "Which daytime habit is one of the strongest anchors for your circadian clock and nighttime melatonin timing?",
+    "options": [
+      "Getting 10–15 minutes of outdoor natural light soon after waking",
+      "Keeping curtains shut until noon every day",
+      "Using bright overhead blue-white LEDs at midnight",
+      "Skipping all hydration until evening"
+    ],
+    "correctIndex": 0,
+    "explanation": "Morning outdoor light signals the brain's suprachiasmatic nucleus to set your 24-hour circadian timer, boosting daytime alertness and preparing melatonin release roughly 14–16 hours later (NIH / CDC)."
+  },
+  {
+    "id": 8,
+    "category": "Evening Rituals",
+    "question": "Why did bedtime 'to-do list' writing help study participants fall asleep faster than writing about completed tasks?",
+    "options": [
+      "It increased evening adrenaline levels",
+      "It offloaded unfinished responsibilities so the brain stopped rehearsing them",
+      "It forced participants to stay awake an extra hour",
+      "It replaced the need for REM sleep"
+    ],
+    "correctIndex": 1,
+    "explanation": "Scullin et al. (2018) observed that jotting down specific upcoming tasks for 5 minutes before bed helped participants fall asleep faster by reassuring the brain that plans wouldn't be forgotten overnight."
+  },
+  {
+    "id": 9,
+    "category": "Support & Therapy",
+    "question": "According to American Psychological Association reviews, what is one of the strongest predictors of positive therapy outcomes?",
+    "options": [
+      "Having a perfect speech prepared before session one",
+      "The therapeutic alliance—feeling safe, heard, and understood by your clinician",
+      "Never feeling nervous before an appointment",
+      "Avoiding any discussion of daily habits"
+    ],
+    "correctIndex": 1,
+    "explanation": "APA research consistently highlights the therapeutic alliance—trust, empathy, and collaborative goals between client and therapist—as central to effective mental health care."
+  },
+  {
+    "id": 10,
+    "category": "Crisis Support",
+    "question": "In the US and Canada, what is the free, confidential 24/7 number anyone can call or text during an emotional crisis?",
+    "options": [
+      "411",
+      "988",
+      "555",
+      "311"
+    ],
+    "correctIndex": 1,
+    "explanation": "988 connects callers and texters across the US and Canada to the Suicide & Crisis Lifeline 24/7, free of charge and confidential. For immediate texting support in the US, you can also text HOME to 741741."
+  }
+]

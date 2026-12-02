@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const facts = [
@@ -6,19 +6,19 @@ const facts = [
     icon: 'temp_preferences_custom',
     label: 'Uplifting Fact',
     text: 'Honey never spoils. Archaeologists have found edible 3,000-year-old honey in ancient Egyptian tombs.',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuC8g7L7cB5ZY2nli65lYkwNzBopza4K_VPW42g7hg1EEq24t1w0sp02vOgrz4VjJvSjtwqhAuIE5r5jmuTxoRj5vgbBRphB-5UlKpaJzFFq92uoPiRGOyZypeQDVoX4UmjZIO60QmNmLGqEwGKQoWgR7g5BipmCSyVlSrYToovPdWeW2VsOxh1abn6qRCYo7rM2hcdrzNqyIT4OO0Meym3F53OXMNb1XKrdqfBXB2W_wqKY7BKCS2bpQw',
+    img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80',
   },
   {
     icon: 'sunny',
-    label: 'MOOD BOOST',
-    text: 'Trees communicate and share nutrients through an underground fungal network.',
-    img: null,
+    label: 'Mood Boost',
+    text: 'Trees communicate and share nutrients through an underground fungal network often called the Wood Wide Web.',
+    img: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&auto=format&fit=crop&q=80',
   },
   {
     icon: 'emoji_nature',
-    label: 'FACT #142',
-    text: 'Otters hold hands while sleeping to keep from drifting apart.',
-    img: null,
+    label: 'Fact #142',
+    text: 'Sea otters hold hands while sleeping so the current does not drift them apart.',
+    img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80',
   },
 ];
 
@@ -30,9 +30,13 @@ export default function MoodBoostFacts() {
   const [cardOffset, setCardOffset] = useState(0);
   const [cardRotation, setCardRotation] = useState(0);
   const [exiting, setExiting] = useState(false);
+  const [shareNote, setShareNote] = useState('');
 
   const swipe = (direction) => {
     if (exiting) return;
+    if (direction === 'right') {
+      setLiked((prev) => prev.map((v, idx) => (idx === activeIndex ? true : v)));
+    }
     setExiting(true);
     const tx = direction === 'right' ? 500 : -500;
     setCardOffset(tx);
@@ -42,7 +46,8 @@ export default function MoodBoostFacts() {
       setCardOffset(0);
       setCardRotation(0);
       setExiting(false);
-    }, 600);
+      setShareNote('');
+    }, 450);
   };
 
   const handleMouseDown = (e) => { setDragStart(e.clientX); };
@@ -60,82 +65,90 @@ export default function MoodBoostFacts() {
     else { setCardOffset(0); setCardRotation(0); }
   };
 
-  const toggleLike = (i) => setLiked((prev) => prev.map((v, idx) => idx === i ? !v : v));
+  const handleShareJoy = async () => {
+    const text = `${fact.text} — via A Place to Breathe`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setShareNote('Copied to share!');
+        setTimeout(() => setShareNote(''), 2500);
+        return;
+      }
+    } catch {
+      // Ignore clipboard failure
+    }
+    setShareNote('Ready to share!');
+  };
 
   const fact = facts[activeIndex];
+  const nextFact = facts[(activeIndex + 1) % facts.length];
+  const thirdFact = facts[(activeIndex + 2) % facts.length];
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-x-hidden bg-background text-on-surface font-body-md">
-      {/* Organic Background Blobs */}
-      <div className="fixed top-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-primary-container/20 rounded-full pointer-events-none"
-        style={{ filter: 'blur(60px)', opacity: 0.4, zIndex: -1 }} />
-      <div className="fixed bottom-[5%] left-[-10%] w-[35vw] h-[35vw] bg-tertiary-fixed/30 rounded-full pointer-events-none"
-        style={{ filter: 'blur(60px)', opacity: 0.4, zIndex: -1 }} />
+    <div className="relative min-h-screen flex flex-col overflow-x-hidden bg-background text-on-surface font-body-md pb-16">
+      <div
+        className="fixed top-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-primary-container/20 rounded-full pointer-events-none"
+        style={{ filter: 'blur(60px)', opacity: 0.4, zIndex: 0 }}
+      />
+      <div
+        className="fixed bottom-[5%] left-[-10%] w-[35vw] h-[35vw] bg-tertiary-fixed/30 rounded-full pointer-events-none"
+        style={{ filter: 'blur(60px)', opacity: 0.4, zIndex: 0 }}
+      />
 
       <style>{`
-        @keyframes pulse-soft { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.05);opacity:0.9;} }
-        .animate-pulse-soft { animation: pulse-soft 3s infinite ease-in-out; }
-        .swipe-card { transition: transform 0.6s cubic-bezier(0.23,1,0.32,1), opacity 0.4s ease; cursor: grab; }
+        .swipe-card { transition: transform 0.45s cubic-bezier(0.23,1,0.32,1), opacity 0.4s ease; cursor: grab; }
         .swipe-card:active { cursor: grabbing; }
-        .glass-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .glass-card { background: rgba(255,255,255,0.75); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
       `}</style>
 
-      <main className="flex-grow pt-[80px] pb-20 px-6 max-w-container-max mx-auto w-full">
-
+      <main className="flex-grow pt-12 pb-16 px-6 max-w-container-max mx-auto w-full relative z-10">
         {/* Hero */}
-        <section className="text-center mb-16 max-w-2xl mx-auto">
-          <h1 className="font-headline-xl text-headline-xl text-on-surface mb-4">Daily Dose of Light</h1>
+        <section className="text-center mb-14 max-w-2xl mx-auto">
+          <h1 className="font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface mb-4">Daily Dose of Light</h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant">
             Take a moment to breathe and connect with something positive. Swipe through these uplifting truths curated just for you.
           </p>
         </section>
 
         {/* Interactive Card Deck */}
-        <section className="relative flex flex-col items-center justify-center min-h-[600px]">
-          <div className="relative w-full max-w-[420px] h-[520px]">
-
+        <section className="relative flex flex-col items-center justify-center min-h-[560px]">
+          <div className="relative w-full max-w-[420px] h-[500px]">
             {/* Card 3 — Bottom */}
-            <div className="swipe-card absolute inset-0 glass-card border border-surface-container-high rounded-[40px] p-8 shadow-sm flex flex-col justify-between z-10"
-              style={{ transform: 'translateY(16px) scale(0.90)', opacity: 0.4 }}>
+            <div
+              className="swipe-card absolute inset-0 glass-card border border-surface-container-high rounded-[40px] p-8 shadow-sm flex flex-col justify-between z-10 pointer-events-none"
+              style={{ transform: 'translateY(16px) scale(0.90)', opacity: 0.4 }}
+            >
               <div className="flex justify-between items-start">
-                <span className="material-symbols-outlined text-tertiary text-4xl">emoji_nature</span>
-                <span className="font-label-md text-label-md text-outline">FACT #142</span>
+                <span className="material-symbols-outlined text-tertiary text-4xl">{thirdFact.icon}</span>
+                <span className="font-label-md text-label-md text-outline">{thirdFact.label}</span>
               </div>
               <div className="text-center">
-                <p className="font-headline-md text-headline-md text-on-surface mb-4">Otters hold hands while sleeping to keep from drifting apart.</p>
-                <div className="h-1 w-12 bg-tertiary-fixed mx-auto rounded-full" />
+                <p className="font-headline-md text-headline-md text-on-surface mb-4">{thirdFact.text}</p>
               </div>
-              <div className="flex justify-center gap-2">
-                <button className="p-4 rounded-full bg-surface-container hover:bg-primary-container/20 transition-colors">
-                  <span className="material-symbols-outlined text-primary">favorite</span>
-                </button>
-              </div>
+              <div />
             </div>
 
             {/* Card 2 — Middle */}
-            <div className="swipe-card absolute inset-0 glass-card border border-surface-container-high rounded-[40px] p-8 shadow-sm flex flex-col justify-between z-20"
-              style={{ transform: 'translateY(8px) scale(0.95)', opacity: 0.7 }}>
+            <div
+              className="swipe-card absolute inset-0 glass-card border border-surface-container-high rounded-[40px] p-8 shadow-sm flex flex-col justify-between z-20 pointer-events-none"
+              style={{ transform: 'translateY(8px) scale(0.95)', opacity: 0.7 }}
+            >
               <div className="flex justify-between items-start">
-                <span className="material-symbols-outlined text-tertiary text-4xl">sunny</span>
-                <span className="font-label-md text-label-md text-outline">MOOD BOOST</span>
+                <span className="material-symbols-outlined text-tertiary text-4xl">{nextFact.icon}</span>
+                <span className="font-label-md text-label-md text-outline">{nextFact.label}</span>
               </div>
               <div className="text-center">
-                <p className="font-headline-md text-headline-md text-on-surface mb-4">Trees communicate and share nutrients through an underground fungal network.</p>
-                <div className="h-1 w-12 bg-tertiary-fixed mx-auto rounded-full" />
+                <p className="font-headline-md text-headline-md text-on-surface mb-4">{nextFact.text}</p>
               </div>
-              <div className="flex justify-center gap-2">
-                <button className="p-4 rounded-full bg-surface-container hover:bg-primary-container/20 transition-colors">
-                  <span className="material-symbols-outlined text-primary">favorite</span>
-                </button>
-              </div>
+              <div />
             </div>
 
-            {/* Card 1 — Top/Active */}
+            {/* Card 1 — Active */}
             <div
-              className="swipe-card absolute inset-0 bg-white border border-surface-container-high rounded-[40px] p-10 shadow-[0_20px_50px_rgba(139,168,142,0.15)] flex flex-col justify-between z-30 select-none"
+              className="swipe-card absolute inset-0 bg-white border border-surface-container-high rounded-[40px] p-8 shadow-[0_20px_50px_rgba(139,168,142,0.15)] flex flex-col justify-between z-30 select-none"
               style={{
                 transform: `translateX(${cardOffset}px) rotate(${cardRotation}deg)`,
-                transition: dragStart !== null ? 'none' : 'transform 0.6s cubic-bezier(0.23,1,0.32,1)',
+                transition: dragStart !== null ? 'none' : 'transform 0.45s cubic-bezier(0.23,1,0.32,1)',
               }}
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
@@ -143,32 +156,47 @@ export default function MoodBoostFacts() {
               onMouseLeave={handleMouseUp}
             >
               <div className="flex justify-between items-start">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-                  style={{ background: 'rgba(255,220,196,0.3)' }}>
-                  <span className="material-symbols-outlined text-tertiary text-4xl">temp_preferences_custom</span>
+                <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(255,220,196,0.3)' }}>
+                  <span className="material-symbols-outlined text-tertiary text-3xl">{fact.icon}</span>
                 </div>
-                <span className="font-label-md text-label-md text-outline uppercase tracking-widest">Uplifting Fact</span>
+                <span className="font-label-md text-label-md text-outline uppercase tracking-widest">{fact.label}</span>
               </div>
-              <div className="space-y-6">
-                <h2 className="font-headline-md text-headline-md text-on-surface leading-snug">
-                  Honey never spoils. Archaeologists have found edible 3,000-year-old honey in ancient Egyptian tombs.
+
+              <div className="space-y-4">
+                <h2 className="font-headline-md text-xl font-bold text-on-surface leading-snug">
+                  {fact.text}
                 </h2>
-                <div className="w-full h-40 rounded-3xl bg-cover bg-center"
-                  style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuC8g7L7cB5ZY2nli65lYkwNzBopza4K_VPW42g7hg1EEq24t1w0sp02vOgrz4VjJvSjtwqhAuIE5r5jmuTxoRj5vgbBRphB-5UlKpaJzFFq92uoPiRGOyZypeQDVoX4UmjZIO60QmNmLGqEwGKQoWgR7g5BipmCSyVlSrYToovPdWeW2VsOxh1abn6qRCYo7rM2hcdrzNqyIT4OO0Meym3F53OXMNb1XKrdqfBXB2W_wqKY7BKCS2bpQw')" }}
-                />
+                <div className="w-full h-40 rounded-3xl overflow-hidden">
+                  <img src={fact.img} alt={fact.label} className="w-full h-full object-cover" />
+                </div>
               </div>
-              <div className="flex items-center justify-between mt-4">
-                <button className="flex items-center gap-2 text-outline hover:text-primary transition-colors">
+
+              <div className="flex items-center justify-between mt-2">
+                <button
+                  type="button"
+                  onClick={handleShareJoy}
+                  className="flex items-center gap-2 text-outline hover:text-primary transition-colors"
+                >
                   <span className="material-symbols-outlined">share</span>
-                  <span className="font-label-md text-label-md">Share Joy</span>
+                  <span className="font-label-md text-label-md">{shareNote || 'Share Joy'}</span>
                 </button>
                 <div className="flex gap-3">
-                  <button onClick={() => swipe('left')}
-                    className="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center text-outline hover:border-primary hover:text-primary transition-all">
+                  <button
+                    type="button"
+                    aria-label="Skip fact"
+                    onClick={() => swipe('left')}
+                    className="w-12 h-12 rounded-full border border-outline-variant flex items-center justify-center text-outline hover:border-primary hover:text-primary transition-all"
+                  >
                     <span className="material-symbols-outlined">close</span>
                   </button>
-                  <button onClick={() => swipe('right')}
-                    className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-md hover:scale-105 transition-transform">
+                  <button
+                    type="button"
+                    aria-label="Save fact"
+                    onClick={() => swipe('right')}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-transform ${
+                      liked[activeIndex] ? 'bg-coral text-white' : 'bg-primary text-white'
+                    }`}
+                  >
                     <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
                   </button>
                 </div>
@@ -176,16 +204,25 @@ export default function MoodBoostFacts() {
             </div>
           </div>
 
-          {/* Swipe Instructions */}
-          <div className="mt-12 flex flex-col items-center gap-4">
-            <p className="font-label-md text-label-md text-outline">Swipe left to skip, right to save to your collection</p>
+          <div className="mt-10 flex flex-col items-center gap-4">
+            <p className="font-label-md text-label-md text-outline">
+              Saved {liked.filter(Boolean).length} of {facts.length} uplifting truths
+            </p>
             <div className="flex gap-4">
-              <button onClick={() => swipe('left')}
-                className="group flex items-center justify-center w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant hover:bg-error-container/20 hover:border-error transition-all">
+              <button
+                type="button"
+                aria-label="Previous or skip"
+                onClick={() => swipe('left')}
+                className="group flex items-center justify-center w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant hover:bg-error-container/20 hover:border-error transition-all"
+              >
                 <span className="material-symbols-outlined text-outline group-hover:text-error transition-colors">keyboard_arrow_left</span>
               </button>
-              <button onClick={() => swipe('right')}
-                className="group flex items-center justify-center w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant hover:bg-primary-container/20 hover:border-primary transition-all">
+              <button
+                type="button"
+                aria-label="Next and save"
+                onClick={() => swipe('right')}
+                className="group flex items-center justify-center w-14 h-14 rounded-full bg-surface-container-low border border-outline-variant hover:bg-primary-container/20 hover:border-primary transition-all"
+              >
                 <span className="material-symbols-outlined text-outline group-hover:text-primary transition-colors">keyboard_arrow_right</span>
               </button>
             </div>
@@ -193,8 +230,7 @@ export default function MoodBoostFacts() {
         </section>
 
         {/* Features Bento Grid */}
-        <section className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Sunshine Journal — 2 cols */}
+        <section className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2 bg-surface-container-low rounded-[32px] p-10 flex flex-col md:flex-row gap-8 items-center border border-surface-container">
             <div className="flex-1">
               <h3 className="font-headline-md text-headline-md text-on-surface mb-3">Your Sunshine Journal</h3>
@@ -211,7 +247,6 @@ export default function MoodBoostFacts() {
             </div>
           </div>
 
-          {/* Daily Nudge — 1 col */}
           <div className="bg-secondary-container/30 rounded-[32px] p-10 flex flex-col justify-between border border-secondary-container">
             <div>
               <span className="material-symbols-outlined text-secondary text-4xl mb-4">notifications_active</span>

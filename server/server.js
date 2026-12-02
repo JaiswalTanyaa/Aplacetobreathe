@@ -31,7 +31,7 @@ app.get('/api', (req, res) => {
   res.json({
     message: '🌿 A Place to Breathe API is running',
     version: '1.0.0',
-    endpoints: ['/api/health', '/api/therapists', '/api/bookings', '/api/journal', '/api/community'],
+    endpoints: ['/api/health', '/api/auth', '/api/therapists', '/api/bookings', '/api/journal', '/api/community'],
   });
 });
 

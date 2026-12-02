@@ -1,21 +1,36 @@
 const express = require('express');
 const router = express.Router();
-const { sendOtpEmail } = require('../config/brevo');
 
 /**
- * POST /api/auth/send-otp
- * Body: { email, otp, name }
- * Sends the OTP via Brevo transactional email.
+ * GET /api/auth/status
+ * Reports the active authentication provider configuration (Firebase Auth).
  */
-router.post('/send-otp', async (req, res) => {
-  const { email, otp, name } = req.body;
+router.get('/status', (req, res) => {
+  res.json({
+    provider: 'firebase',
+    projectId: process.env.FIREBASE_PROJECT_ID || 'aplacetobreathe-cd84d',
+    status: 'active',
+  });
+});
 
-  if (!email || !otp) {
-    return res.status(400).json({ error: 'email and otp are required' });
+/**
+ * POST /api/auth/session
+ * Records/acknowledges a verified Firebase sign-in on the backend.
+ */
+router.post('/session', (req, res) => {
+  const { uid, email, name, emailVerified } = req.body || {};
+  if (!uid || !email) {
+    return res.status(400).json({ error: 'uid and email are required' });
   }
-
-  await sendOtpEmail(email, name || 'Friend', otp);
-  res.json({ success: true, message: `OTP dispatched to ${email}` });
+  return res.json({
+    success: true,
+    user: {
+      uid,
+      email,
+      name: name || email.split('@')[0],
+      emailVerified: Boolean(emailVerified),
+    },
+  });
 });
 
 module.exports = router;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Wind, ShieldAlert, ChevronDown, LogOut, User } from 'lucide-react';
+import { Menu, X, Wind, ShieldAlert, ChevronDown, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 // ─── Shared hover-safe dropdown ──────────────────────────────────────────────
@@ -19,11 +19,14 @@ function DropdownMenu({ label, items, isActive }) {
   }, []);
 
   return (
-    <div ref={ref} className="relative"
+    <div
+      ref={ref}
+      className="relative"
       onMouseEnter={() => { cancelClose(); setOpen(true); }}
       onMouseLeave={scheduleClose}
     >
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className={`text-xs font-semibold transition-colors relative py-1 flex items-center gap-0.5 ${
           isActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
@@ -82,12 +85,14 @@ function UserProfileDropdown({ user }) {
   };
 
   return (
-    <div ref={ref} className="relative"
+    <div
+      ref={ref}
+      className="relative"
       onMouseEnter={() => { cancelClose(); setOpen(true); }}
       onMouseLeave={scheduleClose}
     >
-      {/* Avatar trigger — uses existing primary color token */}
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         aria-label="User profile"
         className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold hover:opacity-90 transition-opacity shadow-sm ring-2 ring-primary/20 hover:ring-primary/40"
@@ -102,13 +107,11 @@ function UserProfileDropdown({ user }) {
           onMouseLeave={scheduleClose}
         >
           <div className="bg-[#fbf9f5]/95 backdrop-blur-md border border-surface-container-high rounded-2xl shadow-xl py-2 animate-in fade-in slide-in-from-top-1 duration-150">
-            {/* User name header */}
             <div className="px-4 py-2 border-b border-surface-container-high mb-1">
               <p className="text-xs font-bold text-on-surface truncate">{user.name}</p>
               {user.email && <p className="text-[10px] text-on-surface-variant truncate">{user.email}</p>}
             </div>
 
-            {/* Progress */}
             <Link
               to="/progress"
               onClick={() => setOpen(false)}
@@ -118,7 +121,6 @@ function UserProfileDropdown({ user }) {
               Progress
             </Link>
 
-            {/* My Bookings */}
             <Link
               to="/my-bookings"
               onClick={() => setOpen(false)}
@@ -128,11 +130,10 @@ function UserProfileDropdown({ user }) {
               My Bookings
             </Link>
 
-            {/* Divider */}
             <div className="border-t border-surface-container-high my-1 mx-4" />
 
-            {/* Sign Out */}
             <button
+              type="button"
               onClick={handleSignOut}
               className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-on-surface-variant hover:text-error hover:bg-error/5 transition-colors mx-1 rounded-xl text-left"
               style={{ width: 'calc(100% - 8px)' }}
@@ -161,28 +162,31 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => { setIsOpen(false); }, [location.pathname]);
 
-  const activitiesPaths = ['/workshops', '/community'];
-  const resourcesPaths  = ['/journal', '/blog', '/about'];
-  const dashboardPaths  = ['/my-bookings', '/progress'];
+  const activitiesPaths = ['/workshops', '/community', '/guided-support'];
+  const resourcesPaths = ['/journal', '/about', '/help'];
+  const dashboardPaths = ['/my-bookings', '/progress'];
 
   const isActivitiesActive = activitiesPaths.includes(location.pathname);
-  const isResourcesActive  = resourcesPaths.includes(location.pathname);
-  const isDashboardActive  = dashboardPaths.includes(location.pathname);
+  const isResourcesActive = resourcesPaths.includes(location.pathname);
+  const isDashboardActive = dashboardPaths.includes(location.pathname);
+  const isArticlesActive = location.pathname.startsWith('/articles');
+  const isBlogActive = location.pathname.startsWith('/blog');
+  const isQuizActive = location.pathname === '/quiz';
 
-  // Mobile drawer links — always includes dashboard items
   const mobileLinks = [
-    { name: 'Explore',     path: '/explore' },
-    { name: 'Therapists',  path: '/therapists' },
-    { name: 'Workshops',   path: '/workshops' },
-    { name: 'Community',   path: '/community' },
-    { name: 'Journal',     path: '/journal' },
-    { name: 'Blog',        path: '/blog' },
-    { name: 'About',       path: '/about' },
+    { name: 'Explore', path: '/explore' },
+    { name: 'Therapists', path: '/therapists' },
+    { name: 'Articles', path: '/articles' },
+    { name: 'Blog', path: '/blog' },
+    { name: 'Quiz', path: '/quiz' },
+    { name: 'Workshops', path: '/workshops' },
+    { name: 'Community', path: '/community' },
+    { name: 'Journal', path: '/journal' },
+    { name: 'About', path: '/about' },
     { name: 'My Bookings', path: '/my-bookings' },
-    { name: 'Progress',    path: '/progress' },
+    { name: 'Progress', path: '/progress' },
     ...(!user ? [{ name: 'Login / Sign Up', path: '/login' }] : []),
   ];
 
@@ -201,9 +205,8 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 group">
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
           <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105">
             <Wind className="w-5 h-5 animate-pulse" />
           </div>
@@ -219,7 +222,6 @@ export default function Navbar() {
 
         {/* Desktop Nav Links */}
         <div className="hidden xl:flex items-center gap-5">
-
           <Link
             to="/explore"
             className={`text-xs font-semibold transition-colors relative py-1 ${
@@ -227,7 +229,7 @@ export default function Navbar() {
             }`}
           >
             Explore
-            {location.pathname === '/explore' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full animate-in fade-in" />}
+            {location.pathname === '/explore' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}
           </Link>
 
           <Link
@@ -237,50 +239,81 @@ export default function Navbar() {
             }`}
           >
             Therapists
-            {location.pathname === '/therapists' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full animate-in fade-in" />}
+            {location.pathname === '/therapists' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}
           </Link>
 
-          {/* Activities dropdown */}
+          <Link
+            to="/articles"
+            className={`text-xs font-semibold transition-colors relative py-1 ${
+              isArticlesActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            Articles
+            {isArticlesActive && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}
+          </Link>
+
+          <Link
+            to="/blog"
+            className={`text-xs font-semibold transition-colors relative py-1 ${
+              isBlogActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            Blog
+            {isBlogActive && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}
+          </Link>
+
+          <Link
+            to="/quiz"
+            className={`text-xs font-semibold transition-colors relative py-1 ${
+              isQuizActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            Quiz
+            {isQuizActive && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />}
+          </Link>
+
           <DropdownMenu
             label="Activities"
             isActive={isActivitiesActive}
             items={[
               { name: 'Workshops', path: '/workshops' },
               { name: 'Community', path: '/community' },
+              { name: 'Guided Support', path: '/guided-support' },
             ]}
           />
 
-          {/* Resources dropdown */}
           <DropdownMenu
             label="Resources"
             isActive={isResourcesActive}
             items={[
               { name: 'Journal', path: '/journal' },
-              { name: 'Blog',    path: '/blog' },
-              { name: 'About',   path: '/about' },
+              { name: 'About', path: '/about' },
+              { name: 'How Can We Help', path: '/help' },
             ]}
           />
 
-          {/* Dashboard dropdown — always visible; items are auth-aware */}
           <DropdownMenu
             label="Dashboard"
             isActive={isDashboardActive}
             items={[
               { name: 'My Bookings', path: '/my-bookings' },
-              { name: 'Progress',    path: '/progress' },
+              { name: 'Progress', path: '/progress' },
             ]}
           />
 
-          {/* Auth: Login link — only shown when logged out */}
           {!user && (
             <Link
               to="/login"
               className={`text-xs font-semibold transition-colors relative py-1 ${
-                location.pathname === '/login' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-primary'
+                location.pathname === '/login' || location.pathname === '/join'
+                  ? 'text-primary font-bold'
+                  : 'text-on-surface-variant hover:text-primary'
               }`}
             >
               Login / Sign Up
-              {location.pathname === '/login' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full animate-in fade-in" />}
+              {(location.pathname === '/login' || location.pathname === '/join') && (
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full" />
+              )}
             </Link>
           )}
         </div>
@@ -294,37 +327,36 @@ export default function Navbar() {
             Explore
           </Link>
           <Link
+            to="/articles"
+            className={`text-xs font-semibold ${isArticlesActive ? 'text-primary font-bold' : 'text-on-surface-variant'}`}
+          >
+            Articles
+          </Link>
+          <Link
+            to="/blog"
+            className={`text-xs font-semibold ${isBlogActive ? 'text-primary font-bold' : 'text-on-surface-variant'}`}
+          >
+            Blog
+          </Link>
+          <Link
+            to="/quiz"
+            className={`text-xs font-semibold ${isQuizActive ? 'text-primary font-bold' : 'text-on-surface-variant'}`}
+          >
+            Quiz
+          </Link>
+          <Link
             to="/therapists"
             className={`text-xs font-semibold ${location.pathname === '/therapists' ? 'text-primary font-bold' : 'text-on-surface-variant'}`}
           >
             Therapists
           </Link>
-          <DropdownMenu
-            label="Activities"
-            isActive={isActivitiesActive}
-            items={[
-              { name: 'Workshops', path: '/workshops' },
-              { name: 'Community', path: '/community' },
-            ]}
-          />
-          {!user && (
-            <Link
-              to="/login"
-              className={`text-xs font-semibold ${location.pathname === '/login' ? 'text-primary font-bold' : 'text-on-surface-variant'}`}
-            >
-              Login
-            </Link>
-          )}
         </div>
 
         {/* Right side: Avatar OR Login + Crisis */}
         <div className="hidden sm:flex items-center gap-3">
-
           {user ? (
-            /* ── LOGGED IN: Avatar dropdown ── */
             <UserProfileDropdown user={user} />
           ) : (
-            /* ── LOGGED OUT: Login link (sm–lg only; xl has it in the inline nav above) */
             <Link
               to="/login"
               className="xl:hidden text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors"
@@ -333,7 +365,6 @@ export default function Navbar() {
             </Link>
           )}
 
-          {/* Crisis Support — visually untouched */}
           <Link
             to="/crisis"
             className="flex items-center gap-1.5 text-coral border-2 border-coral px-4 py-1.5 rounded-full font-bold text-xs hover:bg-coral hover:text-white transition-all shadow-sm duration-300"
@@ -345,6 +376,7 @@ export default function Navbar() {
 
         {/* Mobile menu button */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="xl:hidden p-2 text-primary hover:bg-surface-container rounded-xl transition-colors"
           aria-label="Toggle Menu"
@@ -356,7 +388,6 @@ export default function Navbar() {
       {/* Mobile / Tablet Drawer */}
       {isOpen && (
         <div className="xl:hidden bg-[#fbf9f5] border-b border-surface-container-high px-6 py-5 shadow-xl animate-in slide-in-from-top duration-200 max-h-[80vh] overflow-y-auto">
-          {/* User greeting when logged in */}
           {user && (
             <div className="flex items-center gap-3 mb-4 px-3 py-2 bg-surface-container rounded-xl">
               <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">
@@ -371,7 +402,12 @@ export default function Navbar() {
 
           <div className="grid grid-cols-2 gap-2 mb-4">
             {mobileLinks.map((link) => {
-              const isActive = location.pathname === link.path;
+              const isActive =
+                link.path === '/articles'
+                  ? isArticlesActive
+                  : link.path === '/blog'
+                  ? isBlogActive
+                  : location.pathname === link.path;
               return (
                 <Link
                   key={link.path}
@@ -390,9 +426,9 @@ export default function Navbar() {
           </div>
 
           <div className="pt-3 border-t border-surface-container-high flex flex-col gap-2">
-            {/* Sign Out button — only when logged in */}
             {user && (
               <button
+                type="button"
                 onClick={handleMobileSignOut}
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-outline-variant text-on-surface-variant font-bold text-xs hover:bg-error/5 hover:text-error hover:border-error/20 transition-colors"
               >

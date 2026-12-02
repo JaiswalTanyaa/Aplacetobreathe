@@ -1,20 +1,62 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
 
 export default function MyBookings() {
   const { user } = useAuth();
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [cancellingId, setCancellingId] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setLoading(true);
+    api.getBookings()
+      .then((data) => {
+        if (active) {
+          setBookings(Array.isArray(data) ? data : []);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err.message || 'Unable to load bookings.');
+          setLoading(false);
+        }
+      });
+    return () => { active = false; };
+  }, [user]);
+
+  const handleCancel = async (id) => {
+    setCancellingId(id);
+    setError('');
+    try {
+      await api.cancelBooking(id);
+      setBookings((prev) => prev.filter((b) => b._id !== id));
+    } catch (err) {
+      setError(err.message || 'Could not cancel booking.');
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   /* ── Auth Gate: not logged in ─────────────────────────────────────────── */
   if (!user) {
     return (
-      <div className="relative min-h-screen bg-background text-on-background antialiased overflow-x-hidden flex items-center justify-center px-6">
-        <div className="absolute rounded-full pointer-events-none"
-          style={{ background: '#cceace', width: '600px', height: '600px', top: '-100px', left: '-150px', filter: 'blur(100px)', opacity: 0.4, zIndex: -1 }} />
-        <div className="absolute rounded-full pointer-events-none"
-          style={{ background: '#ecdcfd', width: '500px', height: '500px', bottom: '20%', right: '-100px', filter: 'blur(100px)', opacity: 0.4, zIndex: -1 }} />
+      <div className="relative min-h-[80vh] bg-background text-on-background antialiased overflow-x-hidden flex items-center justify-center px-6 py-16">
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{ background: '#cceace', width: '600px', height: '600px', top: '-100px', left: '-150px', filter: 'blur(100px)', opacity: 0.4, zIndex: 0 }}
+        />
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{ background: '#ecdcfd', width: '500px', height: '500px', bottom: '20%', right: '-100px', filter: 'blur(100px)', opacity: 0.4, zIndex: 0 }}
+        />
 
-        <div className="text-center max-w-md">
+        <div className="text-center max-w-md relative z-10">
           <div className="w-20 h-20 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center mb-6">
             <span className="material-symbols-outlined text-5xl">calendar_month</span>
           </div>
@@ -31,7 +73,7 @@ export default function MyBookings() {
               Sign In to View Bookings
             </Link>
             <Link
-              to="/login"
+              to="/join"
               className="border border-primary text-primary font-label-md text-label-md px-8 py-4 rounded-full hover:bg-primary/5 transition-all flex items-center justify-center gap-2"
             >
               <span className="material-symbols-outlined text-sm">person_add</span>
@@ -46,18 +88,20 @@ export default function MyBookings() {
     );
   }
 
-  /* ── Logged in — no bookings yet ──────────────────────────────────────── */
   return (
-    <div className="relative min-h-screen bg-background text-on-background antialiased overflow-x-hidden">
-      <div className="absolute rounded-full pointer-events-none"
-        style={{ background: '#cceace', width: '600px', height: '600px', top: '-100px', left: '-150px', filter: 'blur(100px)', opacity: 0.4, zIndex: -1 }} />
-      <div className="absolute rounded-full pointer-events-none"
-        style={{ background: '#ecdcfd', width: '500px', height: '500px', bottom: '20%', right: '-100px', filter: 'blur(100px)', opacity: 0.4, zIndex: -1 }} />
+    <div className="relative min-h-screen bg-background text-on-background antialiased overflow-x-hidden pb-16">
+      <div
+        className="absolute rounded-full pointer-events-none"
+        style={{ background: '#cceace', width: '600px', height: '600px', top: '-100px', left: '-150px', filter: 'blur(100px)', opacity: 0.4, zIndex: 0 }}
+      />
+      <div
+        className="absolute rounded-full pointer-events-none"
+        style={{ background: '#ecdcfd', width: '500px', height: '500px', bottom: '20%', right: '-100px', filter: 'blur(100px)', opacity: 0.4, zIndex: 0 }}
+      />
 
-      <main className="pt-32 pb-10 md:pb-20 px-6 max-w-container-max mx-auto min-h-screen flex flex-col gap-16">
-
+      <main className="pt-12 pb-10 px-6 max-w-container-max mx-auto flex flex-col gap-12 relative z-10">
         {/* Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div>
             <h1 className="font-headline-xl-mobile text-headline-xl-mobile md:font-headline-xl md:text-headline-xl text-on-surface mb-2">
               My Bookings
@@ -67,7 +111,7 @@ export default function MyBookings() {
             </p>
           </div>
           <Link
-            to="/consultation"
+            to="/therapists"
             className="bg-primary text-on-primary font-label-md text-label-md px-8 py-4 rounded-full hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2 shrink-0"
           >
             <span className="material-symbols-outlined">add</span>
@@ -85,39 +129,78 @@ export default function MyBookings() {
           </div>
         </section>
 
-        {/* Empty state */}
-        <section className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
-            <span className="material-symbols-outlined text-5xl">event_available</span>
+        {error && (
+          <div role="alert" className="p-4 rounded-2xl bg-error-container text-on-error-container text-sm">
+            {error}
           </div>
-          <h2 className="font-headline-lg text-headline-lg text-on-surface mb-3">No sessions booked yet</h2>
-          <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md mb-8">
-            Your upcoming sessions will appear here once you book one. Take the first gentle step — we're here with you.
-          </p>
-          <Link
-            to="/consultation"
-            className="bg-primary text-on-primary font-label-md text-label-md px-10 py-4 rounded-full hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2"
-          >
-            <span className="material-symbols-outlined">add</span>
-            Book Your First Session
-          </Link>
-        </section>
+        )}
 
-      </main>
-
-      {/* Footer */}
-      <footer className="w-full mt-20 bg-surface-container">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-6 py-20 max-w-container-max mx-auto">
-          <div className="font-body-md text-body-md text-tertiary">
-            © 2024 A Place to Breathe. Your safe space for healing.
+        {loading ? (
+          <div className="py-16 text-center text-on-surface-variant">
+            <span className="material-symbols-outlined animate-spin text-4xl text-primary mb-2 block">progress_activity</span>
+            Loading your bookings…
           </div>
-          <div className="flex flex-col md:flex-row gap-4 md:col-span-2 justify-end">
-            {['Mission', 'Privacy Policy', 'Terms of Service', 'Crisis Support'].map((l) => (
-              <a key={l} href="#" className="font-body-md text-body-md text-on-surface-variant hover:text-primary hover:underline transition-all duration-200">{l}</a>
+        ) : bookings.length === 0 ? (
+          <section className="flex flex-col items-center justify-center py-16 text-center">
+            <div className="w-20 h-20 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-6">
+              <span className="material-symbols-outlined text-5xl">event_available</span>
+            </div>
+            <h2 className="font-headline-lg text-headline-lg text-on-surface mb-3">No sessions booked yet</h2>
+            <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md mb-8">
+              Your upcoming sessions will appear here once you book one. Take the first gentle step — we're here with you.
+            </p>
+            <Link
+              to="/consultation"
+              className="bg-primary text-on-primary font-label-md text-label-md px-10 py-4 rounded-full hover:bg-primary/90 transition-all shadow-sm flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined">add</span>
+              Book Your First Session
+            </Link>
+          </section>
+        ) : (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {bookings.map((booking) => (
+              <div
+                key={booking._id}
+                className="bg-white rounded-3xl p-6 border border-surface-container-high shadow-sm flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-xs font-bold">
+                      {booking.status || 'Confirmed'}
+                    </span>
+                    <span className="text-xs text-outline font-medium">{booking.sessionType}</span>
+                  </div>
+                  <h3 className="font-headline-md text-xl font-bold text-on-surface mb-1">
+                    {booking.therapistName}
+                  </h3>
+                  <p className="text-sm text-primary font-semibold mb-2">
+                    {booking.date} · {booking.timeSlot}
+                  </p>
+                  {booking.notes && (
+                    <p className="text-sm text-on-surface-variant italic bg-surface-container-low p-3 rounded-xl">
+                      "{booking.notes}"
+                    </p>
+                  )}
+                </div>
+                <div className="pt-4 border-t border-surface-container flex items-center justify-between">
+                  <span className="text-xs text-on-surface-variant">
+                    Booked for {booking.clientName}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={cancellingId === booking._id}
+                    onClick={() => handleCancel(booking._id)}
+                    className="text-xs font-bold text-error hover:underline disabled:opacity-50"
+                  >
+                    {cancellingId === booking._id ? 'Cancelling…' : 'Cancel Session'}
+                  </button>
+                </div>
+              </div>
             ))}
-          </div>
-        </div>
-      </footer>
+          </section>
+        )}
+      </main>
     </div>
   );
 }

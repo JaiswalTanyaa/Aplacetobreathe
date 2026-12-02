@@ -14,6 +14,10 @@ import Workshops from './pages/Workshops';
 import Journal from './pages/Journal';
 import Community from './pages/Community';
 import Blog from './pages/Blog';
+import BlogDetail from './pages/BlogDetail';
+import Articles from './pages/Articles';
+import ArticleDetail from './pages/ArticleDetail';
+import Quiz from './pages/Quiz';
 import Progress from './pages/Progress';
 import About from './pages/About';
 import Privacy from './pages/Privacy';
@@ -55,9 +59,11 @@ function SiteLayout({ children }) {
     <div className="min-h-screen flex flex-col bg-[#fbf9f5] text-[#1b1c1a]">
       {/* Remembers and restores scroll position per route — no visual output */}
       <ScrollMemory />
-      <CrisisBanner />
       <Navbar />
-      <main className="flex-grow pt-20 md:pt-24">
+      <div className="pt-16 md:pt-20">
+        <CrisisBanner />
+      </div>
+      <main className="flex-grow">
         {children}
       </main>
       <Footer />
@@ -70,49 +76,53 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-        {/* ── Admin Routes (no Navbar / Footer) ────────────────────────── */}
-        <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
-        <Route path="/admin/bookings" element={<AdminLayout><ManageBookings /></AdminLayout>} />
-        <Route path="/admin/content" element={<AdminLayout><ManageContentEvents /></AdminLayout>} />
-        <Route path="/admin/submissions" element={<AdminLayout><ManageSubmissions /></AdminLayout>} />
-        <Route path="/admin/therapists" element={<AdminLayout><ManageTherapists /></AdminLayout>} />
+          {/* ── Admin Routes (no Navbar / Footer) ────────────────────────── */}
+          <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+          <Route path="/admin/bookings" element={<AdminLayout><ManageBookings /></AdminLayout>} />
+          <Route path="/admin/content" element={<AdminLayout><ManageContentEvents /></AdminLayout>} />
+          <Route path="/admin/submissions" element={<AdminLayout><ManageSubmissions /></AdminLayout>} />
+          <Route path="/admin/therapists" element={<AdminLayout><ManageTherapists /></AdminLayout>} />
 
-        {/* ── Public Site Routes (with Navbar / Footer) ─────────────────── */}
-        <Route path="/" element={<SiteLayout><Home /></SiteLayout>} />
-        <Route path="/explore" element={<SiteLayout><Explore /></SiteLayout>} />
-        <Route path="/therapists" element={<SiteLayout><Therapists /></SiteLayout>} />
-        <Route path="/my-bookings" element={<SiteLayout><MyBookings /></SiteLayout>} />
-        <Route path="/workshops" element={<SiteLayout><Workshops /></SiteLayout>} />
-        <Route path="/journal" element={<SiteLayout><Journal /></SiteLayout>} />
-        <Route path="/community" element={<SiteLayout><Community /></SiteLayout>} />
-        <Route path="/blog" element={<SiteLayout><Blog /></SiteLayout>} />
-        <Route path="/progress" element={<SiteLayout><Progress /></SiteLayout>} />
-        <Route path="/about" element={<SiteLayout><About /></SiteLayout>} />
-        <Route path="/privacy" element={<SiteLayout><Privacy /></SiteLayout>} />
-        <Route path="/crisis" element={<SiteLayout><CrisisSupport /></SiteLayout>} />
+          {/* ── Public Site Routes (with Navbar / Footer) ─────────────────── */}
+          <Route path="/" element={<SiteLayout><Home /></SiteLayout>} />
+          <Route path="/explore" element={<SiteLayout><Explore /></SiteLayout>} />
+          <Route path="/therapists" element={<SiteLayout><Therapists /></SiteLayout>} />
+          <Route path="/my-bookings" element={<SiteLayout><MyBookings /></SiteLayout>} />
+          <Route path="/workshops" element={<SiteLayout><Workshops /></SiteLayout>} />
+          <Route path="/journal" element={<SiteLayout><Journal /></SiteLayout>} />
+          <Route path="/community" element={<SiteLayout><Community /></SiteLayout>} />
+          <Route path="/articles" element={<SiteLayout><Articles /></SiteLayout>} />
+          <Route path="/articles/:slug" element={<SiteLayout><ArticleDetail /></SiteLayout>} />
+          <Route path="/blog" element={<SiteLayout><Blog /></SiteLayout>} />
+          <Route path="/blog/:slug" element={<SiteLayout><BlogDetail /></SiteLayout>} />
+          <Route path="/quiz" element={<SiteLayout><Quiz /></SiteLayout>} />
+          <Route path="/progress" element={<SiteLayout><Progress /></SiteLayout>} />
+          <Route path="/about" element={<SiteLayout><About /></SiteLayout>} />
+          <Route path="/how-it-works" element={<SiteLayout><SereneSanctuary /></SiteLayout>} />
+          <Route path="/privacy" element={<SiteLayout><Privacy /></SiteLayout>} />
+          <Route path="/crisis" element={<SiteLayout><CrisisSupport /></SiteLayout>} />
 
-        {/* Auth */}
-        <Route path="/join"  element={<SiteLayout><JoinSanctuary /></SiteLayout>} />
-        <Route path="/login" element={<SiteLayout><JoinSanctuary /></SiteLayout>} />
+          {/* Auth */}
+          <Route path="/join" element={<SiteLayout><JoinSanctuary /></SiteLayout>} />
+          <Route path="/login" element={<SiteLayout><JoinSanctuary /></SiteLayout>} />
 
-        {/* Specialized Stitch Screens */}
-        <Route path="/daily-recommendations" element={<SiteLayout><DailyRecommendations /></SiteLayout>} />
-        <Route path="/guided-support"        element={<SiteLayout><GuidedSupport /></SiteLayout>} />
-        <Route path="/guided-support-guest"  element={<SiteLayout><GuidedSupportGuest /></SiteLayout>} />
-        <Route path="/mood-boost"            element={<SiteLayout><MoodBoostFacts /></SiteLayout>} />
-        <Route path="/help"                  element={<SiteLayout><HowCanWeHelp /></SiteLayout>} />
-        <Route path="/consultation"          element={<SiteLayout><ConsultationSettings /></SiteLayout>} />
-        <Route path="/settings"              element={<SiteLayout><ConsultationSettings /></SiteLayout>} />
-        <Route path="/ready-to-connect"      element={<SiteLayout><ReadyToConnect /></SiteLayout>} />
-        <Route path="/save-progress"         element={<SiteLayout><SaveYourProgress /></SiteLayout>} />
-        <Route path="/sanctuary"             element={<SiteLayout><SereneSanctuary /></SiteLayout>} />
-        <Route path="/share-thoughts"        element={<SiteLayout><ShareYourThoughts /></SiteLayout>} />
-        <Route path="/stories"               element={<SiteLayout><StoriesOfHope /></SiteLayout>} />
-        <Route path="/community-hub"         element={<SiteLayout><CommunityHub /></SiteLayout>} />
+          {/* Specialized Stitch Screens */}
+          <Route path="/daily-recommendations" element={<SiteLayout><DailyRecommendations /></SiteLayout>} />
+          <Route path="/guided-support" element={<SiteLayout><GuidedSupport /></SiteLayout>} />
+          <Route path="/guided-support-guest" element={<SiteLayout><GuidedSupportGuest /></SiteLayout>} />
+          <Route path="/mood-boost" element={<SiteLayout><MoodBoostFacts /></SiteLayout>} />
+          <Route path="/help" element={<SiteLayout><HowCanWeHelp /></SiteLayout>} />
+          <Route path="/consultation" element={<SiteLayout><ConsultationSettings /></SiteLayout>} />
+          <Route path="/settings" element={<SiteLayout><ConsultationSettings /></SiteLayout>} />
+          <Route path="/ready-to-connect" element={<SiteLayout><ReadyToConnect /></SiteLayout>} />
+          <Route path="/save-progress" element={<SiteLayout><SaveYourProgress /></SiteLayout>} />
+          <Route path="/sanctuary" element={<SiteLayout><SereneSanctuary /></SiteLayout>} />
+          <Route path="/share-thoughts" element={<SiteLayout><ShareYourThoughts /></SiteLayout>} />
+          <Route path="/stories" element={<SiteLayout><StoriesOfHope /></SiteLayout>} />
+          <Route path="/community-hub" element={<SiteLayout><CommunityHub /></SiteLayout>} />
 
-        {/* Fallback */}
-        <Route path="*" element={<SiteLayout><Home /></SiteLayout>} />
-
+          {/* Fallback */}
+          <Route path="*" element={<SiteLayout><Home /></SiteLayout>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

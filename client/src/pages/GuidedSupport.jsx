@@ -221,7 +221,10 @@ export default function GuidedSupport() {
                             <h4 className="font-bold text-sm">Box Breathing</h4>
                             <p className="text-xs text-on-surface-variant">3 min session</p>
                           </Link>
-                          <div className="bg-white p-4 rounded-xl shadow-sm border border-outline-variant/10 cursor-pointer hover:shadow-md transition-all group">
+                          <Link
+                            to="/articles/healthy-boundaries-emotional-bandwidth"
+                            className="bg-white p-4 rounded-xl shadow-sm border border-outline-variant/10 cursor-pointer hover:shadow-md transition-all group block"
+                          >
                             <div
                               className="w-10 h-10 rounded-lg flex items-center justify-center mb-3 group-hover:bg-[#E65100] group-hover:text-white transition-colors"
                               style={{ background: '#FFF3E0', color: '#E65100' }}
@@ -230,7 +233,7 @@ export default function GuidedSupport() {
                             </div>
                             <h4 className="font-bold text-sm">Workplace Boundaries</h4>
                             <p className="text-xs text-on-surface-variant">Read Article</p>
-                          </div>
+                          </Link>
                         </div>
                       )}
                     </div>
@@ -267,10 +270,18 @@ export default function GuidedSupport() {
                   style={{ overflow: 'hidden' }}
                 />
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
-                  <button className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant transition-colors">
-                    <span className="material-symbols-outlined">mic</span>
+                  <button
+                    type="button"
+                    aria-label="Insert calming prompt"
+                    onClick={() => handleSendMessage("Help me relax")}
+                    className="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-variant transition-colors"
+                    title="Quick relaxation prompt"
+                  >
+                    <span className="material-symbols-outlined">spa</span>
                   </button>
                   <button
+                    type="button"
+                    aria-label="Send message"
                     onClick={() => handleSendMessage()}
                     className="w-12 h-12 flex items-center justify-center rounded-full bg-primary text-on-primary hover:opacity-90 transition-opacity shadow-lg"
                   >

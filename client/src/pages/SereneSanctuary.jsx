@@ -171,27 +171,6 @@ export default function SereneSanctuary() {
           </div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className="bg-surface-container mt-20">
-        <div className="max-w-container-max mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <h3 className="font-headline-lg text-headline-lg font-bold text-primary mb-4">A Place to Breathe</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant">© 2024 A Place to Breathe. Your safe space for healing.</p>
-          </div>
-          <div className="flex gap-12">
-            <div className="space-y-3">
-              <Link className="block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" to="/explore">Explore</Link>
-              <Link className="block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" to="/workshops">Workshops</Link>
-              <Link className="block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" to="/community">Community</Link>
-            </div>
-            <div className="space-y-3">
-              <Link className="block font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors" to="/privacy">Privacy Policy</Link>
-              <Link className="block font-body-md text-crisis-link font-bold text-primary" to="/crisis">Crisis Support</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
